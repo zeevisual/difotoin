@@ -11,6 +11,10 @@ import {
   parseGoogleDriveFolderId,
   slugifyClientName,
 } from '@/lib/drive-utils';
+import {
+  decodeGalleryShareToken,
+  isSeedGalleryId,
+} from '@/utils/gallery-share-fallback';
 
 const DEFAULT_SUPABASE_URL = 'https://brupeqiqweiyrfcflebr.supabase.co';
 const DEFAULT_SUPABASE_ANON_KEY =
@@ -595,43 +599,112 @@ export async function fetchAllGalleries(): Promise<GalleryRecord[]> {
   return getLocalGalleries();
 }
 
+export async function checkCloudDatabaseHealth(): Promise<{
+  online: boolean;
+  error?: string;
+}> {
+  if (!supabase) return { online: false, error: 'Supabase belum dikonfigurasi.' };
+  try {
+    const { error } = await supabase
+      .from('galleries')
+      .select('id', { head: true, count: 'exact' })
+      .limit(1);
+    if (error) return { online: false, error: error.message };
+    return { online: true };
+  } catch (err) {
+    return {
+      online: false,
+      error: err instanceof Error ? err.message : 'Gagal menghubungi server Supabase.',
+    };
+  }
+}
+
+export async function syncLocalGalleriesToCloud(): Promise<{
+  ok: boolean;
+  synced: number;
+  failed: number;
+  error?: string;
+}> {
+  if (!supabase) {
+    return { ok: false, synced: 0, failed: 0, error: 'Supabase belum dikonfigurasi.' };
+  }
+  const local = getLocalGalleries().filter((g) => !isSeedGalleryId(g.id));
+  if (local.length === 0) return { ok: true, synced: 0, failed: 0 };
+
+  let synced = 0;
+  let failed = 0;
+  let lastErr: string | undefined;
+
+  for (const gal of local) {
+    try {
+      const { error } = await supabase
+        .from('galleries')
+        .upsert(gal, { onConflict: 'slug' });
+      if (!error) synced += 1;
+      else {
+        failed += 1;
+        lastErr = error.message;
+      }
+    } catch (err) {
+      failed += 1;
+      lastErr = err instanceof Error ? err.message : 'Network error';
+    }
+  }
+  return { ok: failed === 0, synced, failed, error: lastErr };
+}
+
 export async function fetchGalleryBySlug(
   slug: string,
-  studioSlug?: string
+  studioSlug?: string,
+  shareToken?: string | null
 ): Promise<GalleryRecord | null> {
+  const cleanSlug = slug.trim().toLowerCase();
+  const cleanStudio = studioSlug?.trim().toLowerCase();
+
   if (supabase) {
-    let query = supabase.from('galleries').select('*').eq('slug', slug);
-    if (studioSlug) {
-      query = query.eq('studio_slug', studioSlug);
-    }
-    const { data, error } = await query.maybeSingle();
-    if (!error && data) {
-      return data as GalleryRecord;
+    try {
+      let query = supabase.from('galleries').select('*').ilike('slug', cleanSlug);
+      if (cleanStudio) {
+        query = query.ilike('studio_slug', cleanStudio);
+      }
+      const { data, error } = await query.maybeSingle();
+      if (!error && data) {
+        return data as GalleryRecord;
+      }
+    } catch {
+      // Network/DNS error falls through to local/token lookup
     }
   }
 
   const local = getLocalGalleries();
-  const found = local.find(
-    (g) =>
-      g.slug.toLowerCase() === slug.toLowerCase() &&
-      (!studioSlug || g.studio_slug.toLowerCase() === studioSlug.toLowerCase())
-  );
-  if (found) return found;
+  const exactLocal =
+    local.find(
+      (g) =>
+        g.slug.toLowerCase() === cleanSlug &&
+        (!cleanStudio || g.studio_slug.toLowerCase() === cleanStudio)
+    ) || local.find((g) => g.slug.toLowerCase() === cleanSlug);
+  if (exactLocal) return exactLocal;
 
-  return (
-    local.find((g) => g.slug.toLowerCase() === slug.toLowerCase()) ||
-    SEED_GALLERIES[0]
+  const exactSeed = SEED_GALLERIES.find(
+    (g) => g.slug.toLowerCase() === cleanSlug
   );
+  if (exactSeed) return exactSeed;
+
+  return decodeGalleryShareToken(shareToken, cleanSlug, studioSlug);
 }
 
-export async function createGallery(
+export async function createGalleryWithStatus(
   input: CreateGalleryInput
-): Promise<GalleryRecord> {
-  const slug = input.slug?.trim() || slugifyClientName(input.client_name);
+): Promise<{
+  gallery: GalleryRecord;
+  cloudSynced: boolean;
+  cloudError?: string;
+}> {
+  const slug = slugifyClientName(input.slug?.trim() || input.client_name);
   const owner_token = input.owner_token?.trim() || generateOwnerToken(12);
   const gdrive_folder_id = parseGoogleDriveFolderId(input.gdrive_folder_url);
   const orderNumber = Math.floor(7911 + Math.random() * 80);
-  const cleanStudioSlug = input.studio_slug.trim() || 'zeevisual';
+  const cleanStudioSlug = input.studio_slug.trim().toLowerCase() || 'zeevisual';
   const cleanWhatsapp = (input.studio_whatsapp || '')
     .replace(/\D/g, '')
     .replace(/^0/, '62');
@@ -644,6 +717,11 @@ export async function createGallery(
       ? 'ZV'
       : cleanStudioSlug.replace(/[^a-zA-Z]/g, '').slice(0, 2).toUpperCase() ||
         'ST';
+
+  const cleanPin =
+    input.album_pin && input.album_pin.replace(/\D/g, '').length === 4
+      ? input.album_pin.replace(/\D/g, '').slice(0, 4)
+      : null;
 
   const newGallery: GalleryRecord = {
     id:
@@ -670,31 +748,50 @@ export async function createGallery(
     selection_quota: Number(input.selection_quota) || 50,
     owner_token,
     cover_photo_id: 'photo-01',
-    album_pin: input.album_pin ? input.album_pin.slice(0, 4) : null,
+    album_pin: cleanPin,
     hidden_photo_ids: encodeGuestAlbumPhotoIds([]),
     is_locked: false,
     watermark_enabled: input.watermark_enabled ?? true,
     created_at: new Date().toISOString(),
   };
 
-  if (supabase) {
-    const { data, error } = await supabase
-      .from('galleries')
-      .upsert(newGallery, { onConflict: 'slug' })
-      .select('*')
-      .single();
+  let cloudSynced = false;
+  let cloudError: string | undefined;
 
-    if (!error && data) {
-      const current = getLocalGalleries().filter((g) => g.slug !== data.slug);
-      saveLocalGalleries([data as GalleryRecord, ...current]);
-      return data as GalleryRecord;
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from('galleries')
+        .upsert(newGallery, { onConflict: 'slug' })
+        .select('*')
+        .single();
+
+      if (!error && data) {
+        cloudSynced = true;
+        const current = getLocalGalleries().filter((g) => g.slug !== data.slug);
+        saveLocalGalleries([data as GalleryRecord, ...current]);
+        return { gallery: data as GalleryRecord, cloudSynced };
+      }
+      cloudError = error?.message || 'Gagal menulis ke database Supabase.';
+    } catch (err) {
+      cloudError =
+        err instanceof Error ? err.message : 'Database cloud Supabase tidak terjangkau.';
     }
+  } else {
+    cloudError = 'Supabase belum dikonfigurasi.';
   }
 
   const current = getLocalGalleries().filter((g) => g.slug !== newGallery.slug);
   const updated = [newGallery, ...current];
   saveLocalGalleries(updated);
-  return newGallery;
+  return { gallery: newGallery, cloudSynced, cloudError };
+}
+
+export async function createGallery(
+  input: CreateGalleryInput
+): Promise<GalleryRecord> {
+  const res = await createGalleryWithStatus(input);
+  return res.gallery;
 }
 
 export async function deleteGallery(galleryId: string): Promise<GalleryRecord[]> {

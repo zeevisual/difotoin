@@ -25,13 +25,15 @@ import {
   Trash2,
   Users,
 } from 'lucide-react';
+import CloudDbStatusBanner from '@/components/CloudDbStatusBanner';
 import GiantFooter from '@/components/GiantFooter';
 import MidtransReturnHandler from '@/components/MidtransReturnHandler';
 import QrisCheckoutModal from '@/components/QrisCheckoutModal';
 import SuperAdminQrisCard from '@/components/SuperAdminQrisCard';
 import {
   authenticateStudio,
-  createGallery,
+  checkCloudDatabaseHealth,
+  createGalleryWithStatus,
   createStudioSubscription,
   deleteGallery,
   deleteStudioSubscription,
@@ -43,9 +45,11 @@ import {
   isSupabaseConfigured,
   SEED_GALLERIES,
   SEED_STUDIO_SUBSCRIPTIONS,
+  syncLocalGalleriesToCloud,
   toggleStudioSubscriptionActive,
   updateStudioSubscriptionInfo,
 } from '@/lib/supabase';
+import { buildPortableClientUrls } from '@/utils/gallery-share-fallback';
 import {
   generateOwnerToken,
   parseGoogleDriveFolderId,
@@ -157,6 +161,11 @@ export default function StudioDashboardPage() {
   const [publishSuccessMsg, setPublishSuccessMsg] = useState<string | null>(
     null
   );
+  const [cloudOnline, setCloudOnline] = useState<boolean | null>(null);
+  const [cloudError, setCloudError] = useState<string | null>(null);
+  const [lastCloudSynced, setLastCloudSynced] = useState<boolean | null>(null);
+  const [isSyncingCloud, setIsSyncingCloud] = useState(false);
+  const [cloudSyncMsg, setCloudSyncMsg] = useState<string | null>(null);
 
   useEffect(() => {
     if (typeof window !== 'undefined' && window.location.origin) {
@@ -168,8 +177,13 @@ export default function StudioDashboardPage() {
   async function restoreSessionAndLoadData() {
     setAuthChecking(true);
     try {
-      const subs = await fetchAllStudioSubscriptions();
+      const [subs, health] = await Promise.all([
+        fetchAllStudioSubscriptions(),
+        checkCloudDatabaseHealth(),
+      ]);
       setStudioList(subs);
+      setCloudOnline(health.online);
+      setCloudError(health.error || null);
 
       if (typeof window !== 'undefined') {
         const savedRaw = window.localStorage.getItem(STUDIO_SESSION_KEY);
@@ -334,38 +348,85 @@ export default function StudioDashboardPage() {
     }
   }
 
-  // Exact Indonesian WhatsApp message dynamically branded to the Photographer's Studio Name
-  const whatsappMessage = useMemo(() => {
+  // Portable WhatsApp & Preview links (embeds ?s= Drive fallback only when cloud DB is offline)
+  const shareLinks = useMemo(() => {
     const cleanStudio =
       (loggedStudio && !loggedStudio.is_super_admin
         ? loggedStudio.studio_slug
-        : studioSlug.trim()) || 'zeevisual';
+        : studioSlug.trim().toLowerCase()) || 'zeevisual';
     const displayBrand =
       studioBrandName.trim() || loggedStudio?.studio_name || cleanStudio;
     const cleanClient = clientName.trim() || 'Klien';
     const cleanSlug = slug.trim() || slugifyClientName(cleanClient);
     const cleanToken = ownerToken.trim() || 'mhttesqg7rjx';
+    const folderId = parsedFolderId || activeGallery.gdrive_folder_id;
 
-    return `Halo ${cleanClient}
-Galeri foto kamu dari ${displayBrand} sudah siap di Bukafoto.
-
-Pilih foto favorit kamu :
-${baseUrl}/${cleanStudio}/${cleanSlug}
-
-Atur & bagikan album ini ke teman dan keluarga kamu :
-${baseUrl}/${cleanSlug}?t=${cleanToken}
-(pilih foto mana saja yang ditampilkan ke album tamu, ganti sampul, & bikin PIN)
-
-Selamat menikmati momennya`;
+    return {
+      cleanStudio,
+      displayBrand,
+      cleanClient,
+      cleanSlug,
+      cleanToken,
+      ...buildPortableClientUrls({
+        baseUrl,
+        studioSlug: cleanStudio,
+        clientSlug: cleanSlug,
+        ownerToken: cleanToken,
+        includeFallbackToken: cloudOnline === false || lastCloudSynced === false,
+        galleryForFallback: folderId
+          ? {
+              ...activeGallery,
+              studio_slug: cleanStudio,
+              studio_name: displayBrand,
+              studio_whatsapp: studioWhatsapp.trim() || loggedStudio?.whatsapp_number || '',
+              client_name: cleanClient,
+              slug: cleanSlug,
+              session_type: sessionType.trim() || 'Photo Session',
+              deadline_date: deadlineDate,
+              gdrive_folder_id: folderId,
+              selection_quota: selectionQuota,
+              owner_token: cleanToken,
+              album_pin: enablePin && albumPin.trim() ? albumPin.trim().slice(0, 4) : null,
+              watermark_enabled: enableWatermark,
+            }
+          : null,
+      }),
+    };
   }, [
     baseUrl,
     studioSlug,
     studioBrandName,
+    studioWhatsapp,
     clientName,
     slug,
     ownerToken,
     loggedStudio,
+    parsedFolderId,
+    activeGallery,
+    cloudOnline,
+    lastCloudSynced,
+    sessionType,
+    deadlineDate,
+    selectionQuota,
+    enablePin,
+    albumPin,
+    enableWatermark,
   ]);
+
+  // Exact Indonesian WhatsApp message dynamically branded to the Photographer's Studio Name
+  const whatsappMessage = useMemo(() => {
+    return `Halo ${shareLinks.cleanClient}
+Galeri foto kamu dari ${shareLinks.displayBrand} sudah siap di Bukafoto.
+
+Pilih foto favorit kamu :
+${shareLinks.proofingUrl}
+
+Atur & bagikan album ini ke teman dan keluarga kamu :
+${shareLinks.albumOwnerUrl}
+(pilih foto mana saja yang ditampilkan ke album tamu, ganti sampul, & bikin PIN)
+
+Selamat menikmati momennya`;
+  }, [shareLinks]);
 
   const activeSelections = useMemo(() => {
     return selectionsMap[activeGallery.id] || [];
@@ -452,7 +513,7 @@ Selamat menikmati momennya`;
         }
       }
 
-      const created = await createGallery({
+      const publishRes = await createGalleryWithStatus({
         studio_slug: effectiveStudioSlug,
         studio_name: resolvedBrandName,
         studio_whatsapp:
@@ -468,6 +529,11 @@ Selamat menikmati momennya`;
         watermark_enabled: enableWatermark,
       });
 
+      const created = publishRes.gallery;
+      setCloudOnline(publishRes.cloudSynced);
+      setLastCloudSynced(publishRes.cloudSynced);
+      setCloudError(publishRes.cloudError || null);
+
       const updatedList = await fetchAllGalleries();
       setAllGalleries(updatedList);
       setActiveGallery(created);
@@ -475,10 +541,40 @@ Selamat menikmati momennya`;
       setSelectionsMap((prev) => ({ ...prev, [created.id]: sels }));
 
       setPublishSuccessMsg(
-        `Galeri "${created.client_name}" berhasil disimpan & siap dibagikan!`
+        publishRes.cloudSynced
+          ? `Galeri "${created.client_name}" tersimpan ke Cloud & siap dibagikan!`
+          : `Tersimpan LOKAL (Cloud DB terputus). Link WA memakai kode darurat (?s=) agar tetap terbuka di HP klien.`
       );
     } finally {
       setIsPublishing(false);
+    }
+  }
+
+  async function handleSyncLocalToCloud() {
+    setIsSyncingCloud(true);
+    setCloudSyncMsg(null);
+    try {
+      const health = await checkCloudDatabaseHealth();
+      setCloudOnline(health.online);
+      setCloudError(health.error || null);
+      if (!health.online) {
+        setCloudSyncMsg(`Cloud belum terhubung (${health.error || 'offline'}).`);
+        return;
+      }
+      const res = await syncLocalGalleriesToCloud();
+      if (res.ok) {
+        setLastCloudSynced(true);
+        setCloudSyncMsg(
+          res.synced > 0
+            ? `${res.synced} galeri lokal berhasil disinkronkan ke Cloud!`
+            : 'Semua galeri sudah tersinkron di Cloud.'
+        );
+        await loadDashboardData();
+      } else {
+        setCloudSyncMsg(`Sync sebagian gagal (${res.failed}): ${res.error || ''}`);
+      }
+    } finally {
+      setIsSyncingCloud(false);
     }
   }
 
@@ -1327,6 +1423,13 @@ Sekarang kamu bisa langsung paste link folder Google Drive klien dan bagikan hal
         {/* ==================================================================== */}
         {activeTab === 'galleries' && (
           <>
+            <CloudDbStatusBanner
+              cloudOnline={cloudOnline}
+              cloudError={cloudError}
+              syncNotice={cloudSyncMsg}
+              isSyncing={isSyncingCloud}
+              onSyncNow={handleSyncLocalToCloud}
+            />
             {/* Main 2-Column Grid */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               {/* LEFT COLUMN: CREATE GALLERY FORM (Cols 1-7) */}
@@ -1787,24 +1890,42 @@ Sekarang kamu bisa langsung paste link folder Google Drive klien dan bagikan hal
                   </button>
 
                   {publishSuccessMsg && (
-                    <div className="p-3.5 rounded-xl bg-cyan-400/10 border border-cyan-400/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 font-jakarta text-xs font-bold text-cyan-200">
-                        <CheckCircle2 className="w-4 h-4 text-cyan-400 shrink-0" />
+                    <div
+                      className={`p-3.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
+                        lastCloudSynced === false
+                          ? 'bg-amber-400/15 border-amber-400/40'
+                          : 'bg-cyan-400/10 border-cyan-400/30'
+                      }`}
+                    >
+                      <div
+                        className={`flex items-center gap-2 font-jakarta text-xs font-bold ${
+                          lastCloudSynced === false
+                            ? 'text-amber-200'
+                            : 'text-cyan-200'
+                        }`}
+                      >
+                        <CheckCircle2
+                          className={`w-4 h-4 shrink-0 ${
+                            lastCloudSynced === false
+                              ? 'text-amber-300'
+                              : 'text-cyan-400'
+                          }`}
+                        />
                         <span>{publishSuccessMsg}</span>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
-                        <Link
-                          href={`/${loggedStudio && !loggedStudio.is_super_admin ? loggedStudio.studio_slug : studioSlug}/${slug}`}
+                        <a
+                          href={shareLinks.proofingUrl}
                           className="px-3 py-1.5 rounded-lg bg-cyan-400 text-slate-950 font-jakarta font-bold text-xs"
                         >
                           Buka Pilih Foto →
-                        </Link>
-                        <Link
-                          href={`/${slug}?t=${ownerToken}`}
+                        </a>
+                        <a
+                          href={shareLinks.albumOwnerUrl}
                           className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-jakarta font-bold text-xs border border-white/15"
                         >
                           Buka Album →
-                        </Link>
+                        </a>
                       </div>
                     </div>
                   )}

@@ -20,6 +20,7 @@ import {
   ZoomIn,
 } from 'lucide-react';
 import GiantFooter from '@/components/GiantFooter';
+import GalleryNotFoundCard from '@/components/GalleryNotFoundCard';
 import {
   encodeGuestAlbumPhotoIds,
   fetchGalleryBySlug,
@@ -30,6 +31,7 @@ import {
   updateSelectionNote,
 } from '@/lib/supabase';
 import { DEMO_EDITORIAL_PHOTOS } from '@/lib/drive-utils';
+import { isSeedGalleryId } from '@/utils/gallery-share-fallback';
 import {
   DrivePhoto,
   GalleryRecord,
@@ -59,6 +61,8 @@ export default function ClientProofingWorkspacePage({
   const [photos, setPhotos] = useState<DrivePhoto[]>([]);
   const [selections, setSelections] = useState<SelectionRecord[]>([]);
   const [isLoadingDrive, setIsLoadingDrive] = useState(true);
+  const [galleryMissing, setGalleryMissing] = useState(false);
+  const [shareQueryToken, setShareQueryToken] = useState<string | null>(null);
 
   const [layoutMode, setLayoutMode] = useState<'masonry' | 'uniform'>(
     'masonry'
@@ -86,17 +90,30 @@ export default function ClientProofingWorkspacePage({
 
     async function loadProofingSession() {
       setIsLoadingDrive(true);
-      const foundGallery = await fetchGalleryBySlug(slug, studio_slug);
-      const activeGal = foundGallery || {
-        ...SEED_GALLERIES[0],
-        studio_slug,
+      setGalleryMissing(false);
+      const urlShareToken =
+        typeof window !== 'undefined'
+          ? new URLSearchParams(window.location.search).get('s')
+          : null;
+      if (isMounted) setShareQueryToken(urlShareToken);
+
+      const foundGallery = await fetchGalleryBySlug(
         slug,
-      };
+        studio_slug,
+        urlShareToken
+      );
+      if (!foundGallery) {
+        if (isMounted) {
+          setGalleryMissing(true);
+          setIsLoadingDrive(false);
+        }
+        return;
+      }
 
       if (!isMounted) return;
-      setGallery(activeGal);
+      setGallery(foundGallery);
 
-      const initialSelections = await fetchSelectionsForGallery(activeGal.id);
+      const initialSelections = await fetchSelectionsForGallery(foundGallery.id);
       if (isMounted) {
         setSelections(initialSelections);
       }
@@ -104,7 +121,7 @@ export default function ClientProofingWorkspacePage({
       let loadedPhotos: DrivePhoto[] = [];
       try {
         const res = await fetch(
-          `/api/drive/${encodeURIComponent(activeGal.gdrive_folder_id)}`
+          `/api/drive/${encodeURIComponent(foundGallery.gdrive_folder_id)}`
         );
         if (res.ok) {
           const data = await res.json();
@@ -118,7 +135,11 @@ export default function ClientProofingWorkspacePage({
 
       if (isMounted) {
         setPhotos(
-          loadedPhotos.length > 0 ? loadedPhotos : DEMO_EDITORIAL_PHOTOS
+          loadedPhotos.length > 0
+            ? loadedPhotos
+            : isSeedGalleryId(foundGallery.id)
+              ? DEMO_EDITORIAL_PHOTOS
+              : []
         );
         setIsLoadingDrive(false);
       }
@@ -343,6 +364,10 @@ Terima kasih!`;
       setGallery((prev) => ({ ...prev, is_locked: false }));
     }
     showToast('Kunci dibuka kembali.');
+  }
+
+  if (galleryMissing) {
+    return <GalleryNotFoundCard slug={slug} studioSlug={studio_slug} />;
   }
 
   return (
@@ -608,7 +633,9 @@ Terima kasih!`;
               </div>
 
               <Link
-                href={`/${gallery.slug}?t=${gallery.owner_token}`}
+                href={`/${gallery.slug}?t=${gallery.owner_token}${
+                  shareQueryToken ? `&s=${encodeURIComponent(shareQueryToken)}` : ''
+                }`}
                 className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/5 hover:bg-white/15 text-slate-200 border border-white/15 font-jakarta font-semibold text-xs transition-colors"
               >
                 <Eye className="w-3.5 h-3.5 text-cyan-400" />
@@ -633,21 +660,27 @@ Terima kasih!`;
             ) : filteredPhotos.length === 0 ? (
               <div className="glass-panel p-12 text-center flex flex-col items-center gap-3">
                 <h3 className="font-jakarta font-bold text-xl text-white">
-                  Tidak Ada Foto yang Ditemukan
+                  {photos.length === 0
+                    ? 'Folder Google Drive Kosong atau Belum Publik'
+                    : 'Tidak Ada Foto yang Ditemukan'}
                 </h3>
                 <p className="font-jakarta text-sm text-slate-400 max-w-md">
-                  Coba ubah filter atau hapus kata kunci pencarian nama file.
+                  {photos.length === 0
+                    ? 'Pastikan folder Google Drive berisi file gambar dan akses bagikan diatur ke "Siapa saja yang memiliki link".'
+                    : 'Coba ubah filter atau hapus kata kunci pencarian nama file.'}
                 </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setStatusFilter('all');
-                    setSearchQuery('');
-                  }}
-                  className="mt-1 px-4 py-2 bg-cyan-400 text-slate-950 font-jakarta font-bold text-xs uppercase tracking-wider"
-                >
-                  Tampilkan Semua Foto
-                </button>
+                {photos.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStatusFilter('all');
+                      setSearchQuery('');
+                    }}
+                    className="mt-1 px-4 py-2 bg-cyan-400 text-slate-950 font-jakarta font-bold text-xs uppercase tracking-wider"
+                  >
+                    Tampilkan Semua Foto
+                  </button>
+                )}
               </div>
             ) : (
               <div

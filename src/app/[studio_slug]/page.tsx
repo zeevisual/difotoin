@@ -28,6 +28,7 @@ import {
   X,
 } from 'lucide-react';
 import GiantFooter from '@/components/GiantFooter';
+import GalleryNotFoundCard from '@/components/GalleryNotFoundCard';
 import {
   decodeGuestAlbumPhotoIds,
   encodeGuestAlbumPhotoIds,
@@ -37,6 +38,7 @@ import {
   updateGallerySettings,
 } from '@/lib/supabase';
 import { DEMO_EDITORIAL_PHOTOS } from '@/lib/drive-utils';
+import { isSeedGalleryId } from '@/utils/gallery-share-fallback';
 import { DrivePhoto, GalleryRecord, SelectionRecord } from '@/types/difotoin';
 
 interface AlbumPageProps {
@@ -48,9 +50,11 @@ interface AlbumPageProps {
 function DigitalAlbumContent({ slug }: { slug: string }) {
   const searchParams = useSearchParams();
   const tokenParam = searchParams.get('t');
+  const shareToken = searchParams.get('s');
 
   // IMPORTANT: Initialized as null / empty so NO wrong demo cover ever flashes while loading!
   const [gallery, setGallery] = useState<GalleryRecord | null>(null);
+  const [galleryMissing, setGalleryMissing] = useState(false);
   const [photos, setPhotos] = useState<DrivePhoto[]>([]);
   const [proofingSelections, setProofingSelections] = useState<
     SelectionRecord[]
@@ -138,15 +142,22 @@ function DigitalAlbumContent({ slug }: { slug: string }) {
     let isMounted = true;
     async function loadAlbum() {
       setIsLoading(true);
+      setGalleryMissing(false);
       setIsHeroImgLoaded(false);
 
-      const found = await fetchGalleryBySlug(slug);
-      const activeGal = found || { ...SEED_GALLERIES[0], slug };
+      const found = await fetchGalleryBySlug(slug, undefined, shareToken);
+      if (!found) {
+        if (isMounted) {
+          setGalleryMissing(true);
+          setIsLoading(false);
+        }
+        return;
+      }
       if (!isMounted) return;
 
       const [driveRes, loadedSelections] = await Promise.allSettled([
-        fetch(`/api/drive/${encodeURIComponent(activeGal.gdrive_folder_id)}`),
-        fetchSelectionsForGallery(activeGal.id),
+        fetch(`/api/drive/${encodeURIComponent(found.gdrive_folder_id)}`),
+        fetchSelectionsForGallery(found.id),
       ]);
 
       let loadedPhotos: DrivePhoto[] = [];
@@ -163,12 +174,12 @@ function DigitalAlbumContent({ slug }: { slug: string }) {
 
       if (!isMounted) return;
 
-      if (loadedPhotos.length === 0) {
+      if (loadedPhotos.length === 0 && isSeedGalleryId(found.id)) {
         loadedPhotos = DEMO_EDITORIAL_PHOTOS;
       }
 
-      setGallery(activeGal);
-      setPinDraft(activeGal.album_pin || '');
+      setGallery(found);
+      setPinDraft(found.album_pin || '');
       setPhotos(loadedPhotos);
       if (loadedSelections.status === 'fulfilled') {
         setProofingSelections(loadedSelections.value);
@@ -180,7 +191,7 @@ function DigitalAlbumContent({ slug }: { slug: string }) {
     return () => {
       isMounted = false;
     };
-  }, [slug]);
+  }, [slug, shareToken]);
 
   const hasValidOwnerToken = Boolean(
     gallery && tokenParam && tokenParam === gallery.owner_token
@@ -378,10 +389,14 @@ function DigitalAlbumContent({ slug }: { slug: string }) {
     return diff;
   }
 
+  if (galleryMissing) {
+    return <GalleryNotFoundCard slug={slug} />;
+  }
+
   // ============================================================================
   // FUTURISTIC ORBITAL SCANNER LOADER (Prevents Wrong Cover Photo Flash!)
   // ============================================================================
-  if (isLoading || !gallery || !coverPhoto) {
+  if (isLoading || !gallery) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center px-4 text-center select-none">
         <div className="relative w-24 h-24 flex items-center justify-center mb-6">
@@ -400,7 +415,27 @@ function DigitalAlbumContent({ slug }: { slug: string }) {
     );
   }
 
-  const cleanVisitorUrl = `${baseUrl}/${gallery.slug}`;
+  if (!coverPhoto) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center px-4 text-center futuristic-canvas text-slate-100">
+        <div className="glass-panel-strong rounded-2xl p-8 max-w-md flex flex-col items-center gap-3 border border-amber-400/35">
+          <h2 className="font-fraunces font-bold text-xl text-white">
+            Folder Google Drive Kosong / Belum Publik
+          </h2>
+          <p className="font-jakarta text-xs text-slate-300 leading-relaxed">
+            Pastikan folder Google Drive galeri{' '}
+            <strong>{gallery.client_name}</strong> berisi file gambar dan
+            pengaturan berbagi diset ke{' '}
+            <em>&ldquo;Siapa saja yang memiliki link&rdquo;</em>.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  const cleanVisitorUrl = `${baseUrl}/${gallery.slug}${
+    shareToken ? `?s=${encodeURIComponent(shareToken)}` : ''
+  }`;
   const whatsappVisitorShareText = `Halo keluarga & sahabat! Berikut link album digital momen spesial ${gallery.client_name} dari ${gallery.studio_name}:\n${cleanVisitorUrl}${
     gallery.album_pin ? `\n(PIN Akses Album: ${gallery.album_pin})` : ''
   }`;
