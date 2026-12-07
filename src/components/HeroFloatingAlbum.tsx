@@ -88,15 +88,15 @@ export default function HeroFloatingAlbum() {
           const isRight = slot === 1;
 
           const transformStyle = isCenter
-            ? 'translate3d(0px, 0px, 50px) rotateY(0deg) rotateZ(0deg) scale(1)'
+            ? 'translate3d(0px, -6px, 50px) rotateY(0deg) rotateZ(0deg) scale(1)'
             : isLeft
-              ? 'translate3d(-118px, 18px, -40px) rotateY(18deg) rotateZ(-7deg) scale(0.84)'
+              ? 'translate3d(-128px, 20px, -40px) rotateY(18deg) rotateZ(-8deg) scale(0.82)'
               : isRight
-                ? 'translate3d(118px, 18px, -40px) rotateY(-18deg) rotateZ(7deg) scale(0.84)'
-                : 'translate3d(0px, 34px, -110px) scale(0.72)';
+                ? 'translate3d(128px, 20px, -40px) rotateY(-18deg) rotateZ(8deg) scale(0.82)'
+                : 'translate3d(0px, 34px, -110px) scale(0.7)';
 
           const zIndex = isCenter ? 30 : isLeft || isRight ? 20 : 10;
-          const opacity = isCenter ? 1 : isLeft || isRight ? 0.8 : 0.35;
+          const opacity = isCenter ? 1 : isLeft || isRight ? 0.88 : 0.3;
           const floatClass = isCenter
             ? 'hero-album-float-a'
             : isLeft || isRight
@@ -114,15 +114,15 @@ export default function HeroFloatingAlbum() {
                 zIndex,
                 opacity,
                 transition:
-                  'transform 700ms cubic-bezier(0.22, 1, 0.36, 1), opacity 600ms ease, border-color 400ms ease',
+                  'transform 700ms cubic-bezier(0.22, 1, 0.36, 1), opacity 600ms ease',
               }}
-              className={`absolute w-[210px] sm:w-[235px] aspect-[3/4] text-left cursor-pointer focus:outline-none ${floatClass}`}
+              className="absolute w-[205px] sm:w-[230px] aspect-[3/4] text-left cursor-pointer focus:outline-none"
             >
               <div
-                className={`relative w-full h-full overflow-hidden bg-[#070B14] border transition-shadow duration-500 ${
+                className={`relative w-full h-full overflow-hidden bg-[#070B14] border transition-shadow duration-500 ${floatClass} ${
                   isCenter
                     ? 'border-cyan-400/80 shadow-[0_24px_60px_rgba(0,0,0,0.78),0_0_32px_rgb(var(--accent-400)/0.28)]'
-                    : 'border-white/20 shadow-[0_18px_40px_rgba(0,0,0,0.65)]'
+                    : 'border-white/25 shadow-[0_18px_40px_rgba(0,0,0,0.7)]'
                 }`}
               >
                 <img
