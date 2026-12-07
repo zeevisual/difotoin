@@ -13,6 +13,7 @@ import BukafotoLogoMark from '@/components/BukafotoLogoMark';
 import GiantFooter from '@/components/GiantFooter';
 import PricingSection from '@/components/PricingSection';
 import ClientGuidePlayer from '@/components/guide/ClientGuidePlayer';
+import HeroFloatingAlbum from '@/components/HeroFloatingAlbum';
 
 export default function HomePage() {
   return (
@@ -100,8 +101,8 @@ export default function HomePage() {
           </div>
         </header>
 
-        {/* Center Hero Typography + Right Vertical Index Indicator */}
-        <div className="relative z-10 max-w-7xl w-full mx-auto px-4 md:px-10 py-16 md:py-24 flex items-center justify-between gap-8">
+        {/* Center Hero Typography + Floating 3D Editorial Model Album */}
+        <div className="relative z-10 max-w-7xl w-full mx-auto px-4 md:px-10 py-14 md:py-20 flex flex-col lg:flex-row items-center justify-between gap-12 lg:gap-10">
           <div className="max-w-2xl flex flex-col gap-5 animate-fade-up">
             <div className="inline-flex items-center gap-2 self-start px-3.5 py-1.5 glass-panel text-[11px] font-jakarta font-semibold uppercase tracking-[0.2em] text-cyan-300">
               <Sparkles className="w-3.5 h-3.5 animate-pulse" />
@@ -145,16 +146,9 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Right Vertical Index Counter (Inspired by Reference Image 3) */}
-          <div className="hidden lg:flex flex-col items-end gap-2 font-mono text-xs text-slate-500 select-none">
-            <span className="hover:text-cyan-400 transition-colors">01</span>
-            <span className="hover:text-cyan-400 transition-colors">02</span>
-            <div className="flex items-center gap-3 text-white font-bold text-xl my-1">
-              <span>03</span>
-              <span className="w-12 h-px bg-cyan-400 shadow-[0_0_8px_#22d3ee]" />
-            </div>
-            <span className="hover:text-cyan-400 transition-colors">04</span>
-            <span className="hover:text-cyan-400 transition-colors">05</span>
+          {/* Floating 3D Editorial Model Album */}
+          <div className="w-full lg:w-auto flex justify-center lg:justify-end shrink-0">
+            <HeroFloatingAlbum />
           </div>
         </div>
 

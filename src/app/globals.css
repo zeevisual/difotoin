@@ -429,6 +429,32 @@
   animation: guideFloatSlide 3.2s ease-in-out infinite;
 }
 
+@keyframes heroAlbumFloatA {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes heroAlbumFloatB {
+  0%, 100% {
+    transform: translateY(-6px);
+  }
+  50% {
+    transform: translateY(8px);
+  }
+}
+
+.hero-album-float-a {
+  animation: heroAlbumFloatA 5.2s ease-in-out infinite;
+}
+
+.hero-album-float-b {
+  animation: heroAlbumFloatB 6.1s ease-in-out infinite;
+}
+
 /* Custom sleek dark scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
