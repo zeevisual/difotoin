@@ -35,7 +35,7 @@ import {
   authenticateStudio,
   checkCloudDatabaseHealth,
   createGalleryWithStatus,
-  createStudioSubscription,
+  createStudioSubscriptionWithStatus,
   deleteGallery,
   deleteStudioSubscription,
   extendStudioSubscription,
@@ -117,6 +117,7 @@ export default function StudioDashboardPage() {
   const [newSubMaxGalleries, setNewSubMaxGalleries] = useState<number>(50);
   const [copiedSubId, setCopiedSubId] = useState<string | null>(null);
   const [subSuccessMsg, setSubSuccessMsg] = useState<string | null>(null);
+  const [subCloudSynced, setSubCloudSynced] = useState<boolean | null>(null);
 
   // Create Gallery Form states (Start clean & empty for new client entry)
   const [studioSlug, setStudioSlug] = useState('zeevisual');
@@ -620,7 +621,7 @@ Selamat menikmati momennya`;
         'Super Admin': null,
       };
 
-    const created = await createStudioSubscription({
+    const subRes = await createStudioSubscriptionWithStatus({
       studio_name: newSubStudioName,
       studio_slug: newSubStudioSlug || slugifyClientName(newSubStudioName),
       owner_name: newSubOwnerName || newSubStudioName,
@@ -631,6 +632,11 @@ Selamat menikmati momennya`;
       duration_days: durationMap[newSubPlan],
     });
 
+    const created = subRes.studio;
+    setCloudOnline(subRes.cloudSynced);
+    setSubCloudSynced(subRes.cloudSynced);
+    setCloudError(subRes.cloudError || null);
+
     const updated = await fetchAllStudioSubscriptions();
     setStudioList(updated);
     setNewSubStudioName('');
@@ -639,7 +645,9 @@ Selamat menikmati momennya`;
     setNewSubWhatsapp('');
     setNewSubAccessCode(generateLicenseCode('BKFT'));
     setSubSuccessMsg(
-      `Member Studio "${created.studio_name}" (${created.studio_slug}) berhasil diaktifkan dengan kode lisensi ${created.access_code}!`
+      subRes.cloudSynced
+        ? `Member Studio "${created.studio_name}" (${created.studio_slug}) berhasil diaktifkan di Cloud (${created.access_code}).`
+        : `HANYA TERSIMPAN DI BROWSER INI (Database Cloud Supabase terputus: ${subRes.cloudError || 'offline'}). Member "${created.studio_slug}" belum bisa login dari perangkat lain sampai database Supabase terhubung kembali!`
     );
   }
 
@@ -1117,6 +1125,13 @@ Sekarang kamu bisa langsung paste link folder Google Drive klien dan bagikan hal
         {/* ==================================================================== */}
         {activeTab === 'subscriptions' && loggedStudio?.is_super_admin && (
           <div className="flex flex-col gap-6">
+            <CloudDbStatusBanner
+              cloudOnline={cloudOnline}
+              cloudError={cloudError}
+              syncNotice={cloudSyncMsg}
+              isSyncing={isSyncingCloud}
+              onSyncNow={handleSyncLocalToCloud}
+            />
             <SuperAdminQrisCard />
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* LEFT: ADD SUBSCRIBER STUDIO FORM */}
@@ -1261,8 +1276,15 @@ Sekarang kamu bisa langsung paste link folder Google Drive klien dan bagikan hal
                 </button>
 
                 {subSuccessMsg && (
-                  <div className="p-3 rounded-xl bg-cyan-400/10 border border-cyan-400/30 font-jakarta text-xs font-bold text-cyan-200">
-                    ✓ {subSuccessMsg}
+                  <div
+                    className={`p-3 rounded-xl border font-jakarta text-xs font-bold ${
+                      subCloudSynced === false
+                        ? 'bg-rose-500/15 border-rose-400/45 text-rose-200'
+                        : 'bg-cyan-400/10 border-cyan-400/30 text-cyan-200'
+                    }`}
+                  >
+                    {subCloudSynced === false ? '⚠ ' : '✓ '}
+                    {subSuccessMsg}
                   </div>
                 )}
               </form>

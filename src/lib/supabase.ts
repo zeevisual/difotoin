@@ -303,28 +303,32 @@ export async function fetchAllStudioSubscriptions(): Promise<
   StudioSubscription[]
 > {
   if (supabase) {
-    const { data, error } = await supabase
-      .from('studio_subscriptions')
-      .select('*')
-      .order('created_at', { ascending: true });
+    try {
+      const { data, error } = await supabase
+        .from('studio_subscriptions')
+        .select('*')
+        .order('created_at', { ascending: true });
 
-    if (!error && data && data.length > 0) {
-      const hasLegacyDummy = (data as StudioSubscription[]).some(
-        (s) => s.id === LEGACY_DUMMY_STUDIO_ID
-      );
-      if (hasLegacyDummy) {
-        await supabase
-          .from('studio_subscriptions')
-          .delete()
-          .eq('id', LEGACY_DUMMY_STUDIO_ID);
+      if (!error && data && data.length > 0) {
+        const hasLegacyDummy = (data as StudioSubscription[]).some(
+          (s) => s.id === LEGACY_DUMMY_STUDIO_ID
+        );
+        if (hasLegacyDummy) {
+          await supabase
+            .from('studio_subscriptions')
+            .delete()
+            .eq('id', LEGACY_DUMMY_STUDIO_ID);
+        }
+        const cleaned = (data as StudioSubscription[]).filter(
+          (s) => s.id !== LEGACY_DUMMY_STUDIO_ID
+        );
+        const finalStudios =
+          cleaned.length > 0 ? cleaned : SEED_STUDIO_SUBSCRIPTIONS;
+        saveLocalStudios(finalStudios);
+        return finalStudios;
       }
-      const cleaned = (data as StudioSubscription[]).filter(
-        (s) => s.id !== LEGACY_DUMMY_STUDIO_ID
-      );
-      const finalStudios =
-        cleaned.length > 0 ? cleaned : SEED_STUDIO_SUBSCRIPTIONS;
-      saveLocalStudios(finalStudios);
-      return finalStudios;
+    } catch {
+      // Network/DNS error falls back to local storage
     }
   }
   return getLocalStudios().filter((s) => s.id !== LEGACY_DUMMY_STUDIO_ID);
@@ -335,18 +339,22 @@ export async function authenticateStudio(
   accessCode: string
 ): Promise<{ ok: boolean; studio?: StudioSubscription; error?: string }> {
   const cleanSlug = studioSlug.trim().toLowerCase();
+  const normalizedSlug = slugifyClientName(studioSlug);
   const cleanCode = accessCode.trim();
 
   const allStudios = await fetchAllStudioSubscriptions();
   const match = allStudios.find(
-    (s) => s.studio_slug.toLowerCase() === cleanSlug
+    (s) =>
+      s.studio_slug.toLowerCase() === cleanSlug ||
+      s.studio_slug.toLowerCase() === normalizedSlug ||
+      s.studio_name.trim().toLowerCase() === cleanSlug
   );
 
   if (!match) {
     return {
       ok: false,
       error:
-        'Studio belum terdaftar sebagai member berlangganan Bukafoto. Silakan hubungi Admin Zeevisual untuk berlangganan.',
+        'Studio belum terdaftar sebagai member berlangganan Bukafoto (atau belum tersinkron ke Cloud). Pastikan Anda memasukkan Slug Studio yang benar & database Supabase dalam status terhubung.',
     };
   }
 
@@ -379,9 +387,13 @@ export async function authenticateStudio(
   return { ok: true, studio: match };
 }
 
-export async function createStudioSubscription(
+export async function createStudioSubscriptionWithStatus(
   input: CreateStudioSubscriptionInput
-): Promise<StudioSubscription> {
+): Promise<{
+  studio: StudioSubscription;
+  cloudSynced: boolean;
+  cloudError?: string;
+}> {
   const cleanSlug = slugifyClientName(input.studio_slug || input.studio_name);
   const expiresAt =
     input.duration_days && input.duration_days > 0
@@ -406,20 +418,32 @@ export async function createStudioSubscription(
     created_at: new Date().toISOString(),
   };
 
-  if (supabase) {
-    const { data, error } = await supabase
-      .from('studio_subscriptions')
-      .upsert(newStudio, { onConflict: 'studio_slug' })
-      .select('*')
-      .single();
+  let cloudSynced = false;
+  let cloudError: string | undefined;
 
-    if (!error && data) {
-      const current = getLocalStudios().filter(
-        (s) => s.studio_slug !== data.studio_slug
-      );
-      saveLocalStudios([...current, data as StudioSubscription]);
-      return data as StudioSubscription;
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from('studio_subscriptions')
+        .upsert(newStudio, { onConflict: 'studio_slug' })
+        .select('*')
+        .single();
+
+      if (!error && data) {
+        cloudSynced = true;
+        const current = getLocalStudios().filter(
+          (s) => s.studio_slug !== data.studio_slug
+        );
+        saveLocalStudios([...current, data as StudioSubscription]);
+        return { studio: data as StudioSubscription, cloudSynced };
+      }
+      cloudError = error?.message || 'Gagal menyimpan member studio ke Supabase.';
+    } catch (err) {
+      cloudError =
+        err instanceof Error ? err.message : 'Database cloud Supabase tidak terjangkau.';
     }
+  } else {
+    cloudError = 'Supabase belum dikonfigurasi.';
   }
 
   const current = getLocalStudios().filter(
@@ -427,7 +451,14 @@ export async function createStudioSubscription(
   );
   const updated = [...current, newStudio];
   saveLocalStudios(updated);
-  return newStudio;
+  return { studio: newStudio, cloudSynced, cloudError };
+}
+
+export async function createStudioSubscription(
+  input: CreateStudioSubscriptionInput
+): Promise<StudioSubscription> {
+  const res = await createStudioSubscriptionWithStatus(input);
+  return res.studio;
 }
 
 export async function toggleStudioSubscriptionActive(
@@ -628,14 +659,32 @@ export async function syncLocalGalleriesToCloud(): Promise<{
   if (!supabase) {
     return { ok: false, synced: 0, failed: 0, error: 'Supabase belum dikonfigurasi.' };
   }
-  const local = getLocalGalleries().filter((g) => !isSeedGalleryId(g.id));
-  if (local.length === 0) return { ok: true, synced: 0, failed: 0 };
+  const localGalleries = getLocalGalleries().filter((g) => !isSeedGalleryId(g.id));
+  const localStudios = getLocalStudios().filter(
+    (s) => s.id !== LEGACY_DUMMY_STUDIO_ID && s.studio_slug !== 'zeevisual'
+  );
 
   let synced = 0;
   let failed = 0;
   let lastErr: string | undefined;
 
-  for (const gal of local) {
+  for (const studio of localStudios) {
+    try {
+      const { error } = await supabase
+        .from('studio_subscriptions')
+        .upsert(studio, { onConflict: 'studio_slug' });
+      if (!error) synced += 1;
+      else {
+        failed += 1;
+        lastErr = error.message;
+      }
+    } catch (err) {
+      failed += 1;
+      lastErr = err instanceof Error ? err.message : 'Network error';
+    }
+  }
+
+  for (const gal of localGalleries) {
     try {
       const { error } = await supabase
         .from('galleries')
