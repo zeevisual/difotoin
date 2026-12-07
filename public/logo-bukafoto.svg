@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none">
+  <defs>
+    <linearGradient id="bkft-bg" x1="8" y1="6" x2="88" y2="90" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B1628" />
+      <stop offset="100%" stop-color="#04070E" />
+    </linearGradient>
+    <linearGradient id="bkft-iris" x1="34" y1="34" x2="62" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#67E8F9" />
+      <stop offset="55%" stop-color="#22D3EE" />
+      <stop offset="100%" stop-color="#0284C7" />
+    </linearGradient>
+  </defs>
+  <rect x="3" y="3" width="90" height="90" rx="22" fill="url(#bkft-bg)" stroke="#22D3EE" stroke-opacity="0.7" stroke-width="3" />
+  <path d="M18 31V21C18 19.343 19.343 18 21 18H31" stroke="#22D3EE" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M65 18H75C76.657 18 78 19.343 78 21V31" stroke="#22D3EE" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M78 65V75C78 76.657 76.657 78 75 78H65" stroke="#22D3EE" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M31 78H21C19.343 78 18 76.657 18 75V65" stroke="#22D3EE" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="48" cy="48" r="20" stroke="#F8FAFC" stroke-width="5.5" />
+  <circle cx="48" cy="48" r="10.5" fill="url(#bkft-iris)" />
+  <circle cx="52.5" cy="43.5" r="3.4" fill="#FFFFFF" />
+</svg>

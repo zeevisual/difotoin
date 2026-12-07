@@ -9,6 +9,7 @@ import {
   MessageCircle,
   Sparkles,
 } from 'lucide-react';
+import BukafotoLogoMark from '@/components/BukafotoLogoMark';
 import GiantFooter from '@/components/GiantFooter';
 import PricingSection from '@/components/PricingSection';
 
@@ -26,7 +27,7 @@ export default function HomePage() {
         <header className="relative z-20 w-full glass-header">
           <div className="max-w-7xl mx-auto px-4 md:px-10 h-16 flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_10px_#22d3ee]" />
+              <BukafotoLogoMark className="w-7 h-7" />
               <span className="font-jakarta font-extrabold text-sm md:text-base tracking-[0.25em] text-white uppercase">
                 BUKAFOTO
               </span>

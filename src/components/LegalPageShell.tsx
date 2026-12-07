@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { ArrowLeft, ShieldCheck } from 'lucide-react';
+import BukafotoLogoMark from '@/components/BukafotoLogoMark';
 import GiantFooter from '@/components/GiantFooter';
 
 interface LegalSection {
@@ -28,7 +29,7 @@ export default function LegalPageShell({
       <header className="sticky top-0 z-50 w-full glass-header">
         <div className="max-w-5xl mx-auto px-4 md:px-8 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5 group">
-            <div className="w-1 h-5 bg-cyan-400 rounded-full shadow-[0_0_12px_rgba(34,211,238,0.8)]" />
+            <BukafotoLogoMark className="w-7 h-7" />
             <span className="font-anton text-2xl text-white uppercase tracking-widest group-hover:text-cyan-400 transition-colors">
               BUKAFOTO
             </span>

@@ -56,6 +56,13 @@ export const metadata: Metadata = {
     siteName: 'Bukafoto by Zeevisual',
     locale: 'id_ID',
   },
+  icons: {
+    icon: [
+      { url: '/logo-bukafoto.svg', type: 'image/svg+xml' },
+      { url: '/favicon-96.png', type: 'image/png', sizes: '96x96' },
+    ],
+    shortcut: '/favicon-96.png',
+  },
   title: 'BUKAFOTO — Futuristic Client Photo Proofing & Digital Album | Crafted by Zeevisual',
   description:
     'Platform pilih foto favorit klien & album digital futuristik minimalis untuk studio fotografi profesional. Crafted by Zeevisual.',
