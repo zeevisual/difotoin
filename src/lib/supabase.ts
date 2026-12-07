@@ -15,6 +15,10 @@ import {
   decodeGalleryShareToken,
   isSeedGalleryId,
 } from '@/utils/gallery-share-fallback';
+import {
+  markCloudIdsSynced,
+  mergeUnsyncedLocalRows,
+} from '@/utils/cloud-sync-merge';
 
 const DEFAULT_SUPABASE_URL = 'https://brupeqiqweiyrfcflebr.supabase.co';
 const DEFAULT_SUPABASE_ANON_KEY =
@@ -324,8 +328,24 @@ export async function fetchAllStudioSubscriptions(): Promise<
         );
         const finalStudios =
           cleaned.length > 0 ? cleaned : SEED_STUDIO_SUBSCRIPTIONS;
-        saveLocalStudios(finalStudios);
-        return finalStudios;
+        const db = supabase;
+        const merged = await mergeUnsyncedLocalRows({
+          cloudRows: finalStudios,
+          localRows: getLocalStudios(),
+          getKey: (s) => s.studio_slug,
+          shouldSkipUpload: (s) =>
+            s.id === LEGACY_DUMMY_STUDIO_ID || s.studio_slug === 'zeevisual',
+          uploadRow: async (s) => {
+            const { data: up, error: upErr } = await db
+              .from('studio_subscriptions')
+              .upsert(s, { onConflict: 'studio_slug' })
+              .select('*')
+              .maybeSingle();
+            return !upErr && up ? (up as StudioSubscription) : null;
+          },
+        });
+        saveLocalStudios(merged);
+        return merged;
       }
     } catch {
       // Network/DNS error falls back to local storage
@@ -431,6 +451,7 @@ export async function createStudioSubscriptionWithStatus(
 
       if (!error && data) {
         cloudSynced = true;
+        markCloudIdsSynced([data.id]);
         const current = getLocalStudios().filter(
           (s) => s.studio_slug !== data.studio_slug
         );
@@ -617,14 +638,34 @@ function saveLocalSelections(selections: SelectionRecord[]): void {
 
 export async function fetchAllGalleries(): Promise<GalleryRecord[]> {
   if (supabase) {
-    const { data, error } = await supabase
-      .from('galleries')
-      .select('*')
-      .order('created_at', { ascending: false });
+    try {
+      const db = supabase;
+      const { data, error } = await db
+        .from('galleries')
+        .select('*')
+        .order('created_at', { ascending: false });
 
-    if (!error && data && data.length > 0) {
-      saveLocalGalleries(data as GalleryRecord[]);
-      return data as GalleryRecord[];
+      if (!error && data && data.length > 0) {
+        const merged = await mergeUnsyncedLocalRows({
+          cloudRows: data as GalleryRecord[],
+          localRows: getLocalGalleries(),
+          getKey: (g) => g.slug,
+          shouldSkipUpload: (g) => isSeedGalleryId(g.id),
+          prependUploaded: true,
+          uploadRow: async (g) => {
+            const { data: up, error: upErr } = await db
+              .from('galleries')
+              .upsert(g, { onConflict: 'slug' })
+              .select('*')
+              .maybeSingle();
+            return !upErr && up ? (up as GalleryRecord) : null;
+          },
+        });
+        saveLocalGalleries(merged);
+        return merged;
+      }
+    } catch {
+      // Network/DNS error falls back to local storage
     }
   }
   return getLocalGalleries();
@@ -667,14 +708,19 @@ export async function syncLocalGalleriesToCloud(): Promise<{
   let synced = 0;
   let failed = 0;
   let lastErr: string | undefined;
+  const syncedIds: string[] = [];
 
   for (const studio of localStudios) {
     try {
-      const { error } = await supabase
+      const { data: upData, error } = await supabase
         .from('studio_subscriptions')
-        .upsert(studio, { onConflict: 'studio_slug' });
-      if (!error) synced += 1;
-      else {
+        .upsert(studio, { onConflict: 'studio_slug' })
+        .select('id')
+        .maybeSingle();
+      if (!error) {
+        synced += 1;
+        syncedIds.push(upData?.id || studio.id);
+      } else {
         failed += 1;
         lastErr = error.message;
       }
@@ -686,11 +732,15 @@ export async function syncLocalGalleriesToCloud(): Promise<{
 
   for (const gal of localGalleries) {
     try {
-      const { error } = await supabase
+      const { data: upData, error } = await supabase
         .from('galleries')
-        .upsert(gal, { onConflict: 'slug' });
-      if (!error) synced += 1;
-      else {
+        .upsert(gal, { onConflict: 'slug' })
+        .select('id')
+        .maybeSingle();
+      if (!error) {
+        synced += 1;
+        syncedIds.push(upData?.id || gal.id);
+      } else {
         failed += 1;
         lastErr = error.message;
       }
@@ -699,6 +749,7 @@ export async function syncLocalGalleriesToCloud(): Promise<{
       lastErr = err instanceof Error ? err.message : 'Network error';
     }
   }
+  markCloudIdsSynced(syncedIds);
   return { ok: failed === 0, synced, failed, error: lastErr };
 }
 
@@ -817,6 +868,7 @@ export async function createGalleryWithStatus(
 
       if (!error && data) {
         cloudSynced = true;
+        markCloudIdsSynced([data.id]);
         const current = getLocalGalleries().filter((g) => g.slug !== data.slug);
         saveLocalGalleries([data as GalleryRecord, ...current]);
         return { gallery: data as GalleryRecord, cloudSynced };
