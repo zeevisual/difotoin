@@ -33,15 +33,17 @@ const SITE_URL =
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
+  applicationName: 'BUKAFOTO',
   alternates: {
     canonical: '/',
   },
   keywords: [
     'Bukafoto',
-    'Zeevisual',
+    'Digital Album',
+    'Album Digital Online',
     'Pilih Foto Klien',
-    'Client Photo Proofing',
-    'Album Digital Fotografer',
+    'Galeri Foto Google Drive',
+    'Zeevisual',
     'bukafoto.my.id',
   ],
   robots: {
@@ -53,19 +55,46 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: 'website',
-    siteName: 'Bukafoto by Zeevisual',
+    url: SITE_URL,
+    siteName: 'BUKAFOTO',
+    title: 'BUKAFOTO — Digital Album & Pilih Foto Klien',
+    description:
+      'Platform digital album dan pilih foto klien langsung dari Google Drive. Bagikan galeri online ke keluarga, pilih foto favorit untuk edit, dan kirim daftar file rapi ke WhatsApp fotografer.',
     locale: 'id_ID',
   },
   icons: {
     icon: [
-      { url: '/logo-bukafoto.svg', type: 'image/svg+xml' },
+      { url: '/favicon.ico', sizes: '48x48' },
+      { url: '/favicon-48.png', type: 'image/png', sizes: '48x48' },
       { url: '/favicon-96.png', type: 'image/png', sizes: '96x96' },
+      { url: '/favicon-192.png', type: 'image/png', sizes: '192x192' },
+      { url: '/logo-bukafoto.svg', type: 'image/svg+xml' },
     ],
-    shortcut: '/favicon-96.png',
+    shortcut: '/favicon.ico',
+    apple: '/apple-icon.png',
   },
-  title: 'BUKAFOTO — Futuristic Client Photo Proofing & Digital Album | Crafted by Zeevisual',
+  title: 'BUKAFOTO — Digital Album & Pilih Foto Klien',
   description:
-    'Platform pilih foto favorit klien & album digital futuristik minimalis untuk studio fotografi profesional. Crafted by Zeevisual.',
+    'Platform digital album dan pilih foto klien langsung dari Google Drive. Bagikan galeri online ke keluarga, pilih foto favorit untuk edit, dan kirim daftar file rapi ke WhatsApp fotografer.',
+};
+
+const STRUCTURED_DATA = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      name: 'BUKAFOTO',
+      url: SITE_URL,
+      logo: `${SITE_URL}/logo-bukafoto-512.png`,
+    },
+    {
+      '@type': 'WebSite',
+      name: 'BUKAFOTO',
+      alternateName: 'Bukafoto Digital Album',
+      url: SITE_URL,
+      inLanguage: 'id-ID',
+    },
+  ],
 };
 
 export default function RootLayout({
@@ -79,6 +108,10 @@ export default function RootLayout({
       className={`${anton.variable} ${fraunces.variable} ${jakarta.variable}`}
     >
       <body className="futuristic-canvas text-slate-100 font-jakarta antialiased min-h-screen flex flex-col relative">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED_DATA) }}
+        />
         <SpaceBackdrop />
         <FuturisticCursor />
         <div className="relative z-10 min-h-screen flex flex-col">

@@ -105,7 +105,7 @@ export default function HomePage() {
           <div className="max-w-2xl flex flex-col gap-5 animate-fade-up">
             <div className="inline-flex items-center gap-2 self-start px-3.5 py-1.5 glass-panel text-[11px] font-jakarta font-semibold uppercase tracking-[0.2em] text-cyan-300">
               <Sparkles className="w-3.5 h-3.5 animate-pulse" />
-              <span>Private Studio Proofing Platform</span>
+              <span>Platform Digital Album &amp; Pilih Foto</span>
             </div>
 
             <h1 className="font-jakarta font-extrabold text-4xl sm:text-6xl md:text-7xl text-white uppercase tracking-[0.06em] leading-[1.02]">
@@ -118,9 +118,9 @@ export default function HomePage() {
             <div className="w-20 h-1 bg-cyan-400 shadow-[0_0_12px_#22d3ee]" />
 
             <p className="font-jakarta text-sm md:text-base text-slate-300 max-w-xl leading-relaxed">
-              Platform seleksi foto klien &amp; album digital bergaya futuristik
-              minimalis. Tempelkan link Google Drive, foto portrait dan
-              landscape tampil utuh tanpa lekukan, dan daftar file terpilih
+              Platform digital album &amp; pilih foto klien langsung dari Google
+              Drive. Foto portrait dan landscape tampil utuh tanpa terpotong,
+              album mudah dibagikan ke keluarga, dan daftar file terpilih
               otomatis terkirim rapi ke WhatsApp fotografer.
             </p>
 
