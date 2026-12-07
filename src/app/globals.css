@@ -315,6 +315,120 @@
   animation: lightboxFadeZoom 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+/* Interactive Client Guide Micro-Animations */
+@keyframes guideCursorTap {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.92;
+  }
+  38% {
+    transform: translate3d(var(--tx, 42px), var(--ty, 22px), 0) scale(1);
+    opacity: 1;
+  }
+  48% {
+    transform: translate3d(var(--tx, 42px), var(--ty, 22px), 0) scale(0.82);
+  }
+  60% {
+    transform: translate3d(var(--tx, 42px), var(--ty, 22px), 0) scale(1);
+  }
+  88% {
+    transform: translate3d(var(--tx, 42px), var(--ty, 22px), 0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes guideRipple {
+  0%, 44% {
+    transform: scale(0.35);
+    opacity: 0;
+  }
+  52% {
+    transform: scale(1.1);
+    opacity: 0.9;
+  }
+  74% {
+    transform: scale(1.95);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.95);
+    opacity: 0;
+  }
+}
+
+@keyframes guideHeartPop {
+  0%, 45% {
+    transform: scale(1);
+    background-color: rgba(15, 23, 42, 0.72);
+    color: rgba(255, 255, 255, 0.9);
+  }
+  55% {
+    transform: scale(1.28);
+    background-color: rgb(var(--accent-400));
+    color: #020617;
+  }
+  65%, 92% {
+    transform: scale(1);
+    background-color: rgb(var(--accent-400));
+    color: #020617;
+  }
+  100% {
+    transform: scale(1);
+    background-color: rgba(15, 23, 42, 0.72);
+    color: rgba(255, 255, 255, 0.9);
+  }
+}
+
+@keyframes guideCoverPan {
+  0%, 15% {
+    transform: translateY(-10px) scale(1.06);
+  }
+  48%, 68% {
+    transform: translateY(10px) scale(1.06);
+  }
+  100% {
+    transform: translateY(-10px) scale(1.06);
+  }
+}
+
+@keyframes guideFloatSlide {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes guideProgressFill {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.guide-cursor {
+  animation: guideCursorTap 3.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.guide-ripple {
+  animation: guideRipple 3.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.guide-heart-pop {
+  animation: guideHeartPop 3.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.guide-cover-pan {
+  animation: guideCoverPan 4.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.guide-float {
+  animation: guideFloatSlide 3.2s ease-in-out infinite;
+}
+
 /* Custom sleek dark scrollbar */
 ::-webkit-scrollbar {
   width: 8px;

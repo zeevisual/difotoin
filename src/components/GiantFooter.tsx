@@ -53,6 +53,12 @@ export function GiantFooter({
 
           <div className="flex flex-wrap items-center justify-center gap-4 text-slate-300 uppercase tracking-widest text-[11px]">
             <Link
+              href="/panduan"
+              className="hover:text-cyan-400 transition-colors"
+            >
+              Panduan Klien
+            </Link>
+            <Link
               href="/studio/dashboard"
               className="hover:text-cyan-400 transition-colors"
             >

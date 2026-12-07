@@ -12,6 +12,7 @@ import {
 import BukafotoLogoMark from '@/components/BukafotoLogoMark';
 import GiantFooter from '@/components/GiantFooter';
 import PricingSection from '@/components/PricingSection';
+import ClientGuidePlayer from '@/components/guide/ClientGuidePlayer';
 
 export default function HomePage() {
   return (
@@ -51,6 +52,12 @@ export default function HomePage() {
                 className="text-cyan-300 hover:text-cyan-200 transition-colors"
               >
                 DEMO FOTOGRAFER
+              </Link>
+              <Link
+                href="/panduan"
+                className="hover:text-cyan-400 transition-colors"
+              >
+                PANDUAN
               </Link>
               <Link
                 href="/zeevisual/aida-fitri-harahab"
@@ -358,6 +365,28 @@ export default function HomePage() {
               </a>
             </div>
           </div>
+
+          {/* INTERACTIVE ANIMATED CLIENT GUIDE PREVIEW */}
+          <section className="glass-panel border border-cyan-400/25 p-5 sm:p-7 flex flex-col gap-5">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+              <div>
+                <span className="font-mono text-[10px] tracking-[0.22em] text-cyan-300 uppercase">
+                  ANIMASI PANDUAN KLIEN • MUDAH DIIKUTI
+                </span>
+                <h2 className="font-jakarta font-extrabold text-xl md:text-2xl text-white mt-1">
+                  Cara Klien Pilih Foto &amp; Atur Album Digital
+                </h2>
+              </div>
+              <Link
+                href="/panduan"
+                className="inline-flex items-center gap-1.5 font-jakarta font-bold text-xs text-cyan-300 hover:text-cyan-200 uppercase tracking-wider shrink-0"
+              >
+                <span>Buka Halaman Panduan</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+            <ClientGuidePlayer defaultTrack="proofing" compact />
+          </section>
 
           <PricingSection />
         </div>

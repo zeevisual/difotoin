@@ -22,6 +22,7 @@ import {
 import GiantFooter from '@/components/GiantFooter';
 import GalleryNotFoundCard from '@/components/GalleryNotFoundCard';
 import DriveFolderTabs from '@/components/DriveFolderTabs';
+import ClientGuideButton from '@/components/ClientGuideButton';
 import {
   encodeGuestAlbumPhotoIds,
   fetchGalleryBySlug,
@@ -420,6 +421,8 @@ Terima kasih!`;
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            <ClientGuideButton defaultTrack="proofing" />
+
             <Link
               href={`/${gallery.slug}?t=${gallery.owner_token}`}
               className="hidden sm:inline-flex items-center gap-1.5 bg-white/5 hover:bg-white/15 text-slate-200 border border-white/15 font-jakarta font-semibold text-xs px-3 py-2 transition-colors"

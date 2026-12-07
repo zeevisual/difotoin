@@ -29,6 +29,7 @@ import {
 } from 'lucide-react';
 import GiantFooter from '@/components/GiantFooter';
 import GalleryNotFoundCard from '@/components/GalleryNotFoundCard';
+import ClientGuideButton from '@/components/ClientGuideButton';
 import {
   decodeGuestAlbumPhotoIds,
   encodeGuestAlbumPhotoIds,
@@ -655,6 +656,8 @@ function DigitalAlbumContent({ slug }: { slug: string }) {
           </nav>
 
           <div className="flex items-center gap-2 shrink-0">
+            <ClientGuideButton defaultTrack="album" />
+
             {hasValidOwnerToken && previewAsVisitor && (
               <button
                 type="button"
