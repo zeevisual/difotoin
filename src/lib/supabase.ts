@@ -19,6 +19,10 @@ import {
   markCloudIdsSynced,
   mergeUnsyncedLocalRows,
 } from '@/utils/cloud-sync-merge';
+import {
+  isValidPhotoFilename,
+  sanitizeSelections,
+} from '@/utils/selection-sanitizer';
 
 const DEFAULT_SUPABASE_URL = 'https://brupeqiqweiyrfcflebr.supabase.co';
 const DEFAULT_SUPABASE_ANON_KEY =
@@ -953,6 +957,31 @@ export async function updateGallerySettings(
   return updatedRecord;
 }
 
+export async function pruneInvalidSelectionsForGallery(
+  galleryId: string,
+  validPhotoIds?: Set<string>
+): Promise<SelectionRecord[]> {
+  const current = await fetchSelectionsForGallery(galleryId);
+  const { valid, removed } = sanitizeSelections(current, validPhotoIds);
+
+  if (removed.length > 0 && supabase) {
+    await supabase
+      .from('selections')
+      .delete()
+      .eq('gallery_id', galleryId)
+      .in(
+        'photo_id',
+        removed.map((r) => r.photo_id)
+      );
+  }
+
+  const otherGalleries = getLocalSelections().filter(
+    (s) => s.gallery_id !== galleryId
+  );
+  saveLocalSelections([...otherGalleries, ...valid]);
+  return valid;
+}
+
 export async function fetchSelectionsForGallery(
   galleryId: string
 ): Promise<SelectionRecord[]> {
@@ -964,13 +993,29 @@ export async function fetchSelectionsForGallery(
       .order('selected_order', { ascending: true });
 
     if (!error && data) {
-      return data as SelectionRecord[];
+      const { valid, removed } = sanitizeSelections(data as SelectionRecord[]);
+      if (removed.length > 0) {
+        void supabase
+          .from('selections')
+          .delete()
+          .eq('gallery_id', galleryId)
+          .in(
+            'photo_id',
+            removed.map((r) => r.photo_id)
+          );
+      }
+      const otherGalleries = getLocalSelections().filter(
+        (s) => s.gallery_id !== galleryId
+      );
+      saveLocalSelections([...otherGalleries, ...valid]);
+      return valid;
     }
   }
 
-  return getLocalSelections()
+  const localRaw = getLocalSelections()
     .filter((s) => s.gallery_id === galleryId)
     .sort((a, b) => a.selected_order - b.selected_order);
+  return sanitizeSelections(localRaw).valid;
 }
 
 export async function togglePhotoSelection(params: {
@@ -980,9 +1025,15 @@ export async function togglePhotoSelection(params: {
 }): Promise<{ selected: boolean; selections: SelectionRecord[] }> {
   const { galleryId, photoId, filename } = params;
   const existingAll = getLocalSelections();
-  const gallerySelections = existingAll
-    .filter((s) => s.gallery_id === galleryId)
-    .sort((a, b) => a.selected_order - b.selected_order);
+  const { valid: gallerySelections } = sanitizeSelections(
+    existingAll
+      .filter((s) => s.gallery_id === galleryId)
+      .sort((a, b) => a.selected_order - b.selected_order)
+  );
+
+  if (!isValidPhotoFilename(filename)) {
+    return { selected: false, selections: gallerySelections };
+  }
 
   const alreadySelected = gallerySelections.find((s) => s.photo_id === photoId);
 
@@ -1049,9 +1100,15 @@ export async function updateSelectionNote(params: {
 }): Promise<SelectionRecord[]> {
   const { galleryId, photoId, filename, note } = params;
   const existingAll = getLocalSelections();
-  const gallerySelections = existingAll
-    .filter((s) => s.gallery_id === galleryId)
-    .sort((a, b) => a.selected_order - b.selected_order);
+  const { valid: gallerySelections } = sanitizeSelections(
+    existingAll
+      .filter((s) => s.gallery_id === galleryId)
+      .sort((a, b) => a.selected_order - b.selected_order)
+  );
+
+  if (!isValidPhotoFilename(filename)) {
+    return gallerySelections;
+  }
 
   const exists = gallerySelections.find((s) => s.photo_id === photoId);
   let updatedForGallery: SelectionRecord[];

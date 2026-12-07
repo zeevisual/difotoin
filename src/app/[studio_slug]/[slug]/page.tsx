@@ -27,6 +27,7 @@ import {
   encodeGuestAlbumPhotoIds,
   fetchGalleryBySlug,
   fetchSelectionsForGallery,
+  pruneInvalidSelectionsForGallery,
   SEED_GALLERIES,
   togglePhotoSelection,
   updateGallerySettings,
@@ -136,14 +137,23 @@ export default function ClientProofingWorkspacePage({
         // Fallback if network error
       }
 
+      const finalPhotos =
+        loadedPhotos.length > 0
+          ? loadedPhotos
+          : isSeedGalleryId(foundGallery.id)
+            ? DEMO_EDITORIAL_PHOTOS
+            : [];
+
       if (isMounted) {
-        setPhotos(
-          loadedPhotos.length > 0
-            ? loadedPhotos
-            : isSeedGalleryId(foundGallery.id)
-              ? DEMO_EDITORIAL_PHOTOS
-              : []
-        );
+        setPhotos(finalPhotos);
+        if (finalPhotos.length > 0) {
+          const validIds = new Set(finalPhotos.map((p) => p.id));
+          const cleaned = await pruneInvalidSelectionsForGallery(
+            foundGallery.id,
+            validIds
+          );
+          if (isMounted) setSelections(cleaned);
+        }
         setIsLoadingDrive(false);
       }
     }
