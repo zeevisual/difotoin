@@ -11,6 +11,7 @@ export interface DrivePhoto {
   caption: string;
   exif: string;
   aspectRatio?: 'portrait' | 'landscape' | 'square';
+  folderPath?: string;
 }
 
 export interface GalleryRecord {

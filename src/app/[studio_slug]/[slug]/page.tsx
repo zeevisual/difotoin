@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import GiantFooter from '@/components/GiantFooter';
 import GalleryNotFoundCard from '@/components/GalleryNotFoundCard';
+import DriveFolderTabs from '@/components/DriveFolderTabs';
 import {
   encodeGuestAlbumPhotoIds,
   fetchGalleryBySlug,
@@ -72,6 +73,7 @@ export default function ClientProofingWorkspacePage({
   const [statusFilter, setStatusFilter] = useState<
     'all' | 'selected' | 'unselected'
   >('all');
+  const [folderFilter, setFolderFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
 
   const [editingPhoto, setEditingPhoto] = useState<DrivePhoto | null>(null);
@@ -241,20 +243,36 @@ Terima kasih!`;
       : `https://wa.me/?text=${encoded}`;
   }, [gallery.studio_whatsapp, gallery.studio_slug, clientToStudioWaMessage]);
 
+  const folderGroups = useMemo(() => {
+    const counts = new Map<string, number>();
+    photos.forEach((p) => {
+      const label = p.folderPath || 'Folder Utama';
+      counts.set(label, (counts.get(label) || 0) + 1);
+    });
+    return Array.from(counts.entries()).map(([name, count]) => ({ name, count }));
+  }, [photos]);
+
   const filteredPhotos = useMemo(() => {
     return photos.filter((photo) => {
       const isSelected = selectionByPhotoId.has(photo.id);
       if (statusFilter === 'selected' && !isSelected) return false;
       if (statusFilter === 'unselected' && isSelected) return false;
+      if (
+        folderFilter !== 'all' &&
+        (photo.folderPath || 'Folder Utama') !== folderFilter
+      ) {
+        return false;
+      }
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
         const matchName = photo.name.toLowerCase().includes(q);
         const matchCaption = photo.caption.toLowerCase().includes(q);
-        return matchName || matchCaption;
+        const matchFolder = (photo.folderPath || '').toLowerCase().includes(q);
+        return matchName || matchCaption || matchFolder;
       }
       return true;
     });
-  }, [photos, selectionByPhotoId, statusFilter, searchQuery]);
+  }, [photos, selectionByPhotoId, statusFilter, folderFilter, searchQuery]);
 
   async function handleToggleSelect(photo: DrivePhoto) {
     if (gallery.is_locked) {
@@ -643,6 +661,12 @@ Terima kasih!`;
               </Link>
             </div>
           </div>
+          <DriveFolderTabs
+            folders={folderGroups}
+            totalCount={photos.length}
+            activeFolder={folderFilter}
+            onSelectFolder={setFolderFilter}
+          />
         </section>
 
         {/* SHARP, EDGE-TO-EDGE PHOTO GRID (ZERO ROUNDED CORNERS + FUTURISTIC GLOW) */}
@@ -674,6 +698,7 @@ Terima kasih!`;
                     type="button"
                     onClick={() => {
                       setStatusFilter('all');
+                      setFolderFilter('all');
                       setSearchQuery('');
                     }}
                     className="mt-1 px-4 py-2 bg-cyan-400 text-slate-950 font-jakarta font-bold text-xs uppercase tracking-wider"
