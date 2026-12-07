@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { CheckCircle2, QrCode, Sparkles, Zap } from 'lucide-react';
 import { formatRupiah, SUBSCRIPTION_PLANS } from '@/utils/pricing-plans';
 import QrisCheckoutModal from '@/components/QrisCheckoutModal';
+import BsiBankTransferCard from '@/components/BsiBankTransferCard';
 import { StudioSubscription } from '@/types/difotoin';
 
 interface PricingSectionProps {
@@ -28,7 +29,7 @@ export default function PricingSection({
       <div className="flex flex-col items-center text-center gap-2">
         <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-cyan-400/10 border border-cyan-400/30 text-[11px] font-jakarta font-bold uppercase tracking-[0.2em] text-cyan-300">
           <QrCode className="w-3.5 h-3.5" />
-          <span>Aktivasi Instan Otomatis via QRIS</span>
+          <span>Aktivasi Cepat via Transfer BSI &amp; QRIS</span>
         </div>
         <h2
           className={`font-jakarta font-extrabold text-white tracking-wide ${
@@ -38,8 +39,9 @@ export default function PricingSection({
           Harga Langganan Studio Terjangkau
         </h2>
         <p className="font-jakarta text-xs md:text-sm text-slate-300 max-w-2xl leading-relaxed">
-          Pilih paket sesuai kebutuhan studio Anda, scan QRIS, dan akun langsung
-          aktif otomatis dalam hitungan detik tanpa perlu menunggu admin.
+          Pilih paket sesuai kebutuhan studio Anda, lakukan pembayaran via
+          Transfer Bank BSI atau QRIS, lalu kirim bukti transfer ke WhatsApp
+          Admin untuk aktivasi cepat.
         </p>
       </div>
 
@@ -117,6 +119,8 @@ export default function PricingSection({
           </div>
         ))}
       </div>
+
+      <BsiBankTransferCard />
 
       <QrisCheckoutModal
         isOpen={checkoutOpen}

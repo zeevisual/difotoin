@@ -10,6 +10,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { formatRupiah, PricingPlan } from '@/utils/pricing-plans';
+import BsiBankTransferCard from '@/components/BsiBankTransferCard';
 
 interface MidtransPaymentPanelProps {
   provider?: 'mayar' | 'midtrans';
@@ -21,6 +22,7 @@ interface MidtransPaymentPanelProps {
   isSandbox?: boolean;
   statusText: string;
   isVerifiedPaid: boolean;
+  adminConfirmWaUrl?: string;
   onRefreshStatus: () => void;
   onBack: () => void;
 }
@@ -35,6 +37,7 @@ export default function MidtransPaymentPanel({
   isSandbox = false,
   statusText,
   isVerifiedPaid,
+  adminConfirmWaUrl,
   onRefreshStatus,
   onBack,
 }: MidtransPaymentPanelProps) {
@@ -146,6 +149,13 @@ export default function MidtransPaymentPanel({
           <span>Saya Sudah Bayar • Cek Sekarang</span>
         </button>
       </div>
+
+      <BsiBankTransferCard
+        compact
+        planTitle={selectedPlan.title}
+        amount={selectedPlan.price}
+        customWaUrl={adminConfirmWaUrl}
+      />
 
       <p className="font-jakarta text-[11px] text-slate-400 flex items-center gap-1.5 justify-center text-center">
         <ShieldCheck className="w-3.5 h-3.5 text-cyan-400 shrink-0" />

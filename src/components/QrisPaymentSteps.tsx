@@ -9,6 +9,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { formatRupiah, PricingPlan } from '@/utils/pricing-plans';
+import BsiBankTransferCard from '@/components/BsiBankTransferCard';
 
 interface QrisPaymentStepProps {
   qrisSrc: string;
@@ -50,18 +51,26 @@ export function QrisPaymentStep({
   if (isPlaceholderQris) {
     return (
       <div className="flex flex-col gap-4">
-        <div className="p-4 rounded-xl bg-amber-400/10 border border-amber-400/35 flex flex-col gap-2">
-          <div className="font-jakarta font-bold text-xs uppercase tracking-[0.14em] text-amber-300">
-            Aktivasi Resmi Terverifikasi (Anti-Pembayaran Palsu)
+        <div className="p-4 rounded-xl bg-cyan-400/10 border border-cyan-400/30 flex items-center justify-between gap-3 text-xs">
+          <div className="flex flex-col">
+            <span className="font-mono text-[10px] uppercase tracking-widest text-cyan-300">
+              TOTAL PEMBAYARAN PAKET
+            </span>
+            <strong className="font-jakarta text-sm text-white mt-0.5">
+              {selectedPlan.title}
+            </strong>
           </div>
-          <p className="font-jakarta text-xs text-slate-200 leading-relaxed">
-            QRIS otomatis Midtrans sedang menunggu persetujuan peninjauan bisnis (Merchant <strong>bukafoto</strong>). Demi keamanan dan mencegah pembayaran palsu, aktivasi paket sementara diproses langsung oleh Admin Zeevisual.
-          </p>
-          <div className="mt-1 pt-2 border-t border-white/10 flex items-center justify-between text-xs">
-            <span className="text-slate-400 font-jakarta">Paket: <strong className="text-white">{selectedPlan.title}</strong></span>
-            <span className="font-anton text-2xl text-cyan-300">{formatRupiah(selectedPlan.price)}</span>
-          </div>
+          <span className="font-anton text-3xl text-cyan-300 tracking-wide">
+            {formatRupiah(selectedPlan.price)}
+          </span>
         </div>
+
+        <BsiBankTransferCard
+          compact
+          planTitle={selectedPlan.title}
+          amount={selectedPlan.price}
+          customWaUrl={adminConfirmWaUrl}
+        />
 
         <div className="flex items-center gap-2.5">
           <button
@@ -78,7 +87,7 @@ export function QrisPaymentStep({
             className="flex-1 bg-emerald-400 hover:bg-emerald-300 text-slate-950 py-3 px-5 rounded-xl font-jakarta font-extrabold text-xs uppercase tracking-[0.12em] flex items-center justify-center gap-2"
           >
             <MessageCircle className="w-4 h-4" />
-            <span>Bayar &amp; Aktivasi Resmi via WhatsApp Admin →</span>
+            <span>Sudah Transfer? Kirim Bukti ke WA →</span>
           </a>
         </div>
       </div>
@@ -122,6 +131,13 @@ export function QrisPaymentStep({
           </p>
         </div>
       </div>
+
+      <BsiBankTransferCard
+        compact
+        planTitle={selectedPlan.title}
+        amount={totalAmount}
+        customWaUrl={adminConfirmWaUrl}
+      />
 
       {isVerifiedPaid && (
         <div className="p-3 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 font-jakarta text-xs font-bold flex items-center gap-2">

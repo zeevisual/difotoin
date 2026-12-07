@@ -45,11 +45,13 @@ export function buildAdminConfirmWaUrl(params: {
     ? `\nPengirim: ${(params.payerName || '').trim()}\nNo. Ref/RRN: ${params.referenceId.trim()}`
     : '';
   const msg =
-    `Halo Admin Zeevisual, saya ingin konfirmasi pembayaran ${modeLabel} Bukafoto:` +
+    `Halo Admin Bukafoto (Ziyad Fadhillah), saya ingin konfirmasi pembayaran ${modeLabel}:` +
     `\nStudio: ${params.studioName.trim()} (/${params.studioSlug})` +
     `\nOwner: ${params.ownerName.trim() || params.studioName.trim()} (${params.whatsapp.trim()})` +
     `\nPaket: ${params.planTitle} (${formatRupiah(params.price)})` +
-    `\nKode Lisensi: ${params.accessCode.trim()}${rrnLine}`;
+    `\nMetode: Transfer Bank BSI 7189272361 (a.n. Ziyad Fadhillah)` +
+    `\nKode Lisensi: ${params.accessCode.trim()}${rrnLine}` +
+    `\n\nBerikut saya lampirkan *screenshot bukti transfer* untuk aktivasi akun.`;
   return `https://wa.me/${SUPER_ADMIN_WA_NUMBER}?text=${encodeURIComponent(msg)}`;
 }
 

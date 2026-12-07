@@ -104,6 +104,7 @@ export default function QrisCheckoutModal({
                 isSandbox={c.midtransIsSandbox}
                 statusText={c.midtransStatusText}
                 isVerifiedPaid={c.isVerifiedPaid}
+                adminConfirmWaUrl={c.adminConfirmWaUrl}
                 onRefreshStatus={() => void c.checkMidtransStatusOnce()}
                 onBack={() => c.setStep('form')}
               />
