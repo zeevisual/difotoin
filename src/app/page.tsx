@@ -112,7 +112,7 @@ export default function HomePage() {
             <h1 className="font-jakarta font-extrabold text-4xl sm:text-6xl md:text-7xl text-white uppercase tracking-[0.06em] leading-[1.02]">
               BUKAFOTO
               <span className="block font-light text-slate-300 text-2xl sm:text-3xl md:text-4xl tracking-[0.18em] mt-2">
-                ZEEVISUAL ARCHIVE
+                ALBUM DIGITAL
               </span>
             </h1>
 
