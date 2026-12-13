@@ -30,6 +30,8 @@ import {
 import GiantFooter from '@/components/GiantFooter';
 import GalleryNotFoundCard from '@/components/GalleryNotFoundCard';
 import ClientGuideButton from '@/components/ClientGuideButton';
+import ProgressivePhotoImg from '@/components/ProgressivePhotoImg';
+import { fetchDrivePhotosCached } from '@/utils/drive-client-cache';
 import {
   decodeGuestAlbumPhotoIds,
   encodeGuestAlbumPhotoIds,
@@ -157,21 +159,12 @@ function DigitalAlbumContent({ slug }: { slug: string }) {
       if (!isMounted) return;
 
       const [driveRes, loadedSelections] = await Promise.allSettled([
-        fetch(`/api/drive/${encodeURIComponent(found.gdrive_folder_id)}`),
+        fetchDrivePhotosCached(found.gdrive_folder_id),
         fetchSelectionsForGallery(found.id),
       ]);
 
-      let loadedPhotos: DrivePhoto[] = [];
-      if (driveRes.status === 'fulfilled' && driveRes.value.ok) {
-        try {
-          const data = await driveRes.value.json();
-          if (Array.isArray(data.photos) && data.photos.length > 0) {
-            loadedPhotos = data.photos;
-          }
-        } catch {
-          // Fallback if JSON parse error
-        }
-      }
+      let loadedPhotos: DrivePhoto[] =
+        driveRes.status === 'fulfilled' ? driveRes.value : [];
 
       if (!isMounted) return;
 
@@ -1699,7 +1692,7 @@ function DigitalAlbumContent({ slug }: { slug: string }) {
               ) : (
                 <>
                   <div className="columns-2 lg:columns-3 gap-3 sm:gap-6 space-y-3 sm:space-y-6">
-                    {gridPhotos.slice(0, gridLimit).map((photo) => {
+                    {gridPhotos.slice(0, gridLimit).map((photo, idx) => {
                       const isShownToGuest = guestSelectedSet.has(photo.id);
                       const isCover = photo.id === coverPhoto.id;
                       const isFav = guestFavorites.includes(photo.id);
@@ -1724,12 +1717,11 @@ function DigitalAlbumContent({ slug }: { slug: string }) {
                             }
                             className="relative w-full overflow-hidden rounded-none bg-[#0D1117]"
                           >
-                            <img
+                            <ProgressivePhotoImg
+                              photoId={photo.id}
                               src={photo.thumbnailUrl}
                               alt={photo.caption}
-                              loading="lazy"
-                              decoding="async"
-                              onError={(e) => handleImageError(photo.id, e)}
+                              priority={idx < 6}
                               onClick={() => {
                                 if (
                                   isOwnerMode &&

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   Calendar,
@@ -23,6 +23,9 @@ import GiantFooter from '@/components/GiantFooter';
 import GalleryNotFoundCard from '@/components/GalleryNotFoundCard';
 import DriveFolderTabs from '@/components/DriveFolderTabs';
 import ClientGuideButton from '@/components/ClientGuideButton';
+import ProgressivePhotoImg from '@/components/ProgressivePhotoImg';
+import { fetchDrivePhotosCached } from '@/utils/drive-client-cache';
+import { sanitizeSelections } from '@/utils/selection-sanitizer';
 import {
   encodeGuestAlbumPhotoIds,
   fetchGalleryBySlug,
@@ -77,6 +80,8 @@ export default function ClientProofingWorkspacePage({
   >('all');
   const [folderFilter, setFolderFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [visibleCount, setVisibleCount] = useState(24);
+  const loadMoreRef = useRef<HTMLDivElement | null>(null);
 
   const [editingPhoto, setEditingPhoto] = useState<DrivePhoto | null>(null);
   const [noteDraft, setNoteDraft] = useState('');
@@ -117,25 +122,18 @@ export default function ClientProofingWorkspacePage({
       if (!isMounted) return;
       setGallery(foundGallery);
 
-      const initialSelections = await fetchSelectionsForGallery(foundGallery.id);
-      if (isMounted) {
-        setSelections(initialSelections);
-      }
+      // Fetch Drive photos and client selections IN PARALLEL (zero waterfall!)
+      const [driveResult, selResult] = await Promise.allSettled([
+        fetchDrivePhotosCached(foundGallery.gdrive_folder_id),
+        fetchSelectionsForGallery(foundGallery.id),
+      ]);
 
-      let loadedPhotos: DrivePhoto[] = [];
-      try {
-        const res = await fetch(
-          `/api/drive/${encodeURIComponent(foundGallery.gdrive_folder_id)}`
-        );
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data.photos) && data.photos.length > 0) {
-            loadedPhotos = data.photos;
-          }
-        }
-      } catch {
-        // Fallback if network error
-      }
+      if (!isMounted) return;
+
+      const loadedPhotos =
+        driveResult.status === 'fulfilled' ? driveResult.value : [];
+      const initialSelections =
+        selResult.status === 'fulfilled' ? selResult.value : [];
 
       const finalPhotos =
         loadedPhotos.length > 0
@@ -144,17 +142,22 @@ export default function ClientProofingWorkspacePage({
             ? DEMO_EDITORIAL_PHOTOS
             : [];
 
-      if (isMounted) {
-        setPhotos(finalPhotos);
-        if (finalPhotos.length > 0) {
-          const validIds = new Set(finalPhotos.map((p) => p.id));
-          const cleaned = await pruneInvalidSelectionsForGallery(
-            foundGallery.id,
-            validIds
-          );
-          if (isMounted) setSelections(cleaned);
-        }
-        setIsLoadingDrive(false);
+      const validIds =
+        finalPhotos.length > 0
+          ? new Set(finalPhotos.map((p) => p.id))
+          : undefined;
+      const { valid: cleanedSelections, removed } = sanitizeSelections(
+        initialSelections,
+        validIds
+      );
+
+      setPhotos(finalPhotos);
+      setSelections(cleanedSelections);
+      setVisibleCount(24);
+      setIsLoadingDrive(false);
+
+      if (removed.length > 0 && validIds) {
+        void pruneInvalidSelectionsForGallery(foundGallery.id, validIds);
       }
     }
 
@@ -284,6 +287,30 @@ Terima kasih!`;
       return true;
     });
   }, [photos, selectionByPhotoId, statusFilter, folderFilter, searchQuery]);
+
+  useEffect(() => {
+    setVisibleCount(24);
+  }, [statusFilter, folderFilter, searchQuery]);
+
+  const visiblePhotos = useMemo(
+    () => filteredPhotos.slice(0, visibleCount),
+    [filteredPhotos, visibleCount]
+  );
+
+  useEffect(() => {
+    const sentinel = loadMoreRef.current;
+    if (!sentinel || visibleCount >= filteredPhotos.length) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setVisibleCount((prev) => Math.min(filteredPhotos.length, prev + 24));
+        }
+      },
+      { rootMargin: '420px' }
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [visibleCount, filteredPhotos.length]);
 
   async function handleToggleSelect(photo: DrivePhoto) {
     if (gallery.is_locked) {
@@ -728,7 +755,7 @@ Terima kasih!`;
                     : 'grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-5 items-start'
                 }
               >
-                {filteredPhotos.map((photo) => {
+                {visiblePhotos.map((photo, idx) => {
                   const sel = selectionByPhotoId.get(photo.id);
                   const isSelected = Boolean(sel);
 
@@ -748,12 +775,12 @@ Terima kasih!`;
                           layoutMode === 'uniform' ? 'aspect-[4/5]' : ''
                         }`}
                       >
-                        <img
+                        <ProgressivePhotoImg
+                          photoId={photo.id}
                           src={photo.thumbnailUrl}
                           alt={photo.caption}
-                          loading="lazy"
-                          decoding="async"
-                          onError={(e) => handleImageError(photo.id, e)}
+                          priority={idx < 8}
+                          uniform={layoutMode === 'uniform'}
                           onClick={() => handleToggleSelect(photo)}
                           className={`w-full rounded-none cursor-pointer transition-transform duration-300 group-hover:scale-[1.02] ${
                             layoutMode === 'uniform'
@@ -854,6 +881,26 @@ Terima kasih!`;
                     </article>
                   );
                 })}
+              </div>
+            )}
+
+            {!isLoadingDrive && visibleCount < filteredPhotos.length && (
+              <div
+                ref={loadMoreRef}
+                className="mt-8 flex flex-col items-center justify-center gap-2"
+              >
+                <button
+                  type="button"
+                  onClick={() =>
+                    setVisibleCount((prev) =>
+                      Math.min(filteredPhotos.length, prev + 24)
+                    )
+                  }
+                  className="px-6 py-3 glass-panel border border-cyan-400/40 hover:bg-cyan-400/15 text-cyan-200 font-jakarta font-bold text-xs uppercase tracking-[0.14em] transition-colors"
+                >
+                  Muat 24 Foto Berikutnya (Sisa{' '}
+                  {filteredPhotos.length - visibleCount} Foto)
+                </button>
               </div>
             )}
           </div>

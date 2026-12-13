@@ -107,6 +107,14 @@ export default function RootLayout({
       lang="id"
       className={`${anton.variable} ${fraunces.variable} ${jakarta.variable}`}
     >
+      <head>
+        <link
+          rel="preconnect"
+          href="https://lh3.googleusercontent.com"
+          crossOrigin="anonymous"
+        />
+        <link rel="dns-prefetch" href="https://drive.google.com" />
+      </head>
       <body className="futuristic-canvas text-slate-100 font-jakarta antialiased min-h-screen flex flex-col relative">
         <script
           type="application/ld+json"

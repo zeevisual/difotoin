@@ -71,8 +71,8 @@ function toDrivePhoto(
     id: fileId,
     name: fileName,
     mimeType: meta?.mimeType || 'image/jpeg',
-    thumbnailUrl: `https://drive.google.com/thumbnail?id=${fileId}&sz=w800`,
-    fullResUrl: `https://drive.google.com/thumbnail?id=${fileId}&sz=w2200`,
+    thumbnailUrl: `https://lh3.googleusercontent.com/d/${fileId}=w480`,
+    fullResUrl: `https://lh3.googleusercontent.com/d/${fileId}=w1600`,
     downloadUrl:
       meta?.downloadUrl ||
       `https://drive.google.com/uc?export=download&id=${fileId}`,

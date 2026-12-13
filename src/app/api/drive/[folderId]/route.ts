@@ -6,6 +6,10 @@ import {
   summarizePhotoFolders,
 } from '@/utils/drive-folder-crawler';
 
+const DRIVE_CDN_CACHE_HEADERS = {
+  'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=1800',
+};
+
 export async function GET(
   request: NextRequest,
   { params }: { params: { folderId: string } }
@@ -50,25 +54,31 @@ export async function GET(
   if (hasValidApiKey) {
     const apiPhotos = await crawlDriveApiV3(folderId, apiKey!);
     if (apiPhotos && apiPhotos.length > 0) {
-      return NextResponse.json({
-        source: 'google-drive-v3',
-        folderId,
-        count: apiPhotos.length,
-        folders: summarizePhotoFolders(apiPhotos),
-        photos: apiPhotos,
-      });
+      return NextResponse.json(
+        {
+          source: 'google-drive-v3',
+          folderId,
+          count: apiPhotos.length,
+          folders: summarizePhotoFolders(apiPhotos),
+          photos: apiPhotos,
+        },
+        { headers: DRIVE_CDN_CACHE_HEADERS }
+      );
     }
   }
 
   const publicPhotos = await crawlPublicEmbeddedDrive(folderId);
   if (publicPhotos && publicPhotos.length > 0) {
-    return NextResponse.json({
-      source: 'google-drive-public',
-      folderId,
-      count: publicPhotos.length,
-      folders: summarizePhotoFolders(publicPhotos),
-      photos: publicPhotos,
-    });
+    return NextResponse.json(
+      {
+        source: 'google-drive-public',
+        folderId,
+        count: publicPhotos.length,
+        folders: summarizePhotoFolders(publicPhotos),
+        photos: publicPhotos,
+      },
+      { headers: DRIVE_CDN_CACHE_HEADERS }
+    );
   }
 
   if (strictMode) {
