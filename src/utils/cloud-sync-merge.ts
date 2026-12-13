@@ -11,6 +11,11 @@ function readSyncedIdSet(): Set<string> {
   }
 }
 
+export function isCloudIdSynced(id?: string | null): boolean {
+  if (!id) return false;
+  return readSyncedIdSet().has(id);
+}
+
 export function markCloudIdsSynced(ids: string[]): void {
   if (typeof window === 'undefined' || ids.length === 0) return;
   try {

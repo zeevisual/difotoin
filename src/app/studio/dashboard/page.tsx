@@ -50,7 +50,11 @@ import {
   toggleStudioSubscriptionActive,
   updateStudioSubscriptionInfo,
 } from '@/lib/supabase';
-import { buildPortableClientUrls } from '@/utils/gallery-share-fallback';
+import {
+  buildPortableClientUrls,
+  isSeedGalleryId,
+} from '@/utils/gallery-share-fallback';
+import { isCloudIdSynced } from '@/utils/cloud-sync-merge';
 import {
   generateOwnerToken,
   parseGoogleDriveFolderId,
@@ -363,6 +367,12 @@ export default function StudioDashboardPage() {
     const cleanToken = ownerToken.trim() || 'mhttesqg7rjx';
     const folderId = parsedFolderId || activeGallery.gdrive_folder_id;
 
+    const isActiveSyncedToCloud =
+      isSeedGalleryId(activeGallery.id) || isCloudIdSynced(activeGallery.id);
+    const needsFallbackToken =
+      !isActiveSyncedToCloud &&
+      (cloudOnline === false || lastCloudSynced === false);
+
     return {
       cleanStudio,
       displayBrand,
@@ -374,7 +384,7 @@ export default function StudioDashboardPage() {
         studioSlug: cleanStudio,
         clientSlug: cleanSlug,
         ownerToken: cleanToken,
-        includeFallbackToken: cloudOnline === false || lastCloudSynced === false,
+        includeFallbackToken: needsFallbackToken,
         galleryForFallback: folderId
           ? {
               ...activeGallery,
@@ -526,15 +536,19 @@ Selamat menikmati momennya`;
         deadline_date: deadlineDate,
         gdrive_folder_url: gdriveFolderUrl,
         selection_quota: selectionQuota,
-        owner_token: ownerToken.trim() || generateOwnerToken(12),
+        owner_token: ownerToken.trim() || generateOwnerToken(8),
         album_pin: enablePin && albumPin.trim() ? albumPin.trim() : null,
         watermark_enabled: enableWatermark,
       });
 
       const created = publishRes.gallery;
-      setCloudOnline(publishRes.cloudSynced);
+      if (publishRes.cloudSynced) {
+        setCloudOnline(true);
+      }
       setLastCloudSynced(publishRes.cloudSynced);
       setCloudError(publishRes.cloudError || null);
+      setSlug(created.slug);
+      setOwnerToken(created.owner_token);
 
       const updatedList = await fetchAllGalleries();
       setAllGalleries(updatedList);
@@ -582,6 +596,9 @@ Selamat menikmati momennya`;
 
   function handleSelectGalleryFromRow(gal: GalleryRecord) {
     setActiveGallery(gal);
+    setLastCloudSynced(
+      isSeedGalleryId(gal.id) || isCloudIdSynced(gal.id) ? true : null
+    );
     setStudioSlug(gal.studio_slug);
     setStudioBrandName(gal.studio_name || gal.studio_slug);
     setStudioWhatsapp(gal.studio_whatsapp || '');

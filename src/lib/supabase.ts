@@ -19,6 +19,7 @@ import {
   markCloudIdsSynced,
   mergeUnsyncedLocalRows,
 } from '@/utils/cloud-sync-merge';
+import { saveGalleryReliablyToSupabase } from '@/utils/gallery-cloud-write';
 import {
   isValidPhotoFilename,
   sanitizeSelections,
@@ -735,22 +736,13 @@ export async function syncLocalGalleriesToCloud(): Promise<{
   }
 
   for (const gal of localGalleries) {
-    try {
-      const { data: upData, error } = await supabase
-        .from('galleries')
-        .upsert(gal, { onConflict: 'slug' })
-        .select('id')
-        .maybeSingle();
-      if (!error) {
-        synced += 1;
-        syncedIds.push(upData?.id || gal.id);
-      } else {
-        failed += 1;
-        lastErr = error.message;
-      }
-    } catch (err) {
+    const saved = await saveGalleryReliablyToSupabase(supabase, gal);
+    if (saved.data) {
+      synced += 1;
+      syncedIds.push(saved.data.id);
+    } else {
       failed += 1;
-      lastErr = err instanceof Error ? err.message : 'Network error';
+      lastErr = saved.error;
     }
   }
   markCloudIdsSynced(syncedIds);
@@ -804,10 +796,10 @@ export async function createGalleryWithStatus(
   cloudSynced: boolean;
   cloudError?: string;
 }> {
-  const slug = slugifyClientName(input.slug?.trim() || input.client_name);
-  const owner_token = input.owner_token?.trim() || generateOwnerToken(12);
+  const slug = slugifyClientName(input.slug?.trim() || input.client_name) || `klien-${Date.now().toString(36).slice(-4)}`;
+  const owner_token = input.owner_token?.trim() || generateOwnerToken(8);
   const gdrive_folder_id = parseGoogleDriveFolderId(input.gdrive_folder_url);
-  const orderNumber = Math.floor(7911 + Math.random() * 80);
+  const orderNumber = Math.floor(1000 + Math.random() * 9000);
   const cleanStudioSlug = input.studio_slug.trim().toLowerCase() || 'zeevisual';
   const cleanWhatsapp = (input.studio_whatsapp || '')
     .replace(/\D/g, '')
@@ -863,25 +855,17 @@ export async function createGalleryWithStatus(
   let cloudError: string | undefined;
 
   if (supabase) {
-    try {
-      const { data, error } = await supabase
-        .from('galleries')
-        .upsert(newGallery, { onConflict: 'slug' })
-        .select('*')
-        .single();
-
-      if (!error && data) {
-        cloudSynced = true;
-        markCloudIdsSynced([data.id]);
-        const current = getLocalGalleries().filter((g) => g.slug !== data.slug);
-        saveLocalGalleries([data as GalleryRecord, ...current]);
-        return { gallery: data as GalleryRecord, cloudSynced };
-      }
-      cloudError = error?.message || 'Gagal menulis ke database Supabase.';
-    } catch (err) {
-      cloudError =
-        err instanceof Error ? err.message : 'Database cloud Supabase tidak terjangkau.';
+    const saved = await saveGalleryReliablyToSupabase(supabase, newGallery);
+    if (saved.data) {
+      cloudSynced = true;
+      markCloudIdsSynced([saved.data.id]);
+      const current = getLocalGalleries().filter(
+        (g) => g.slug !== saved.data!.slug && g.id !== saved.data!.id
+      );
+      saveLocalGalleries([saved.data, ...current]);
+      return { gallery: saved.data, cloudSynced };
     }
+    cloudError = saved.error || 'Gagal menulis ke database Supabase.';
   } else {
     cloudError = 'Supabase belum dikonfigurasi.';
   }

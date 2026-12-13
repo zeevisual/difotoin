@@ -38,8 +38,8 @@ export function parseGoogleDriveFolderId(input: string): string {
 /**
  * Generates a URL-safe kebab-case slug from a client name.
  */
-export function slugifyClientName(name: string): string {
-  return name
+export function slugifyClientName(name: string, maxLength = 32): string {
+  const cleaned = name
     .toLowerCase()
     .trim()
     .replace(/&/g, 'dan')
@@ -47,12 +47,18 @@ export function slugifyClientName(name: string): string {
     .replace(/\s+/g, '-')
     .replace(/-+/g, '-')
     .replace(/^-|-$/g, '');
+
+  if (cleaned.length <= maxLength) return cleaned;
+  const sliced = cleaned.slice(0, maxLength);
+  const lastDash = sliced.lastIndexOf('-');
+  const trimmed = lastDash >= 12 ? sliced.slice(0, lastDash) : sliced;
+  return trimmed.replace(/-+$/g, '');
 }
 
 /**
- * Generates a 12-character lowercase alphanumeric owner token.
+ * Generates an 8-character lowercase alphanumeric owner token (compact & secure).
  */
-export function generateOwnerToken(length = 12): string {
+export function generateOwnerToken(length = 8): string {
   const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
   let result = '';
   for (let i = 0; i < length; i++) {
