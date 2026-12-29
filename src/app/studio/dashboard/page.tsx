@@ -31,6 +31,7 @@ import GiantFooter from '@/components/GiantFooter';
 import MidtransReturnHandler from '@/components/MidtransReturnHandler';
 import QrisCheckoutModal from '@/components/QrisCheckoutModal';
 import SuperAdminQrisCard from '@/components/SuperAdminQrisCard';
+import BioEditorPanel from '@/components/bio/BioEditorPanel';
 import {
   authenticateStudio,
   checkCloudDatabaseHealth,
@@ -90,8 +91,8 @@ export default function StudioDashboardPage() {
   const [qrisSignupOpen, setQrisSignupOpen] = useState(false);
   const [qrisRenewOpen, setQrisRenewOpen] = useState(false);
 
-  // Dashboard Tab ('galleries' | 'subscriptions')
-  const [activeTab, setActiveTab] = useState<'galleries' | 'subscriptions'>(
+  // Dashboard Tab ('galleries' | 'bio' | 'subscriptions')
+  const [activeTab, setActiveTab] = useState<'galleries' | 'bio' | 'subscriptions'>(
     'galleries'
   );
 
@@ -965,6 +966,19 @@ Sekarang kamu bisa langsung paste link folder Google Drive klien dan bagikan hal
                 Kelola Galeri Klien
               </button>
 
+              <button
+                type="button"
+                onClick={() => setActiveTab('bio')}
+                className={`inline-flex items-center gap-1.5 font-jakarta font-bold text-xs uppercase tracking-wider px-3.5 py-1.5 rounded-lg border transition-all ${
+                  activeTab === 'bio'
+                    ? 'bg-cyan-400 text-slate-950 border-cyan-400 shadow-[0_0_15px_rgba(34,211,238,0.3)]'
+                    : 'text-slate-300 border-transparent hover:bg-white/5 hover:text-white'
+                }`}
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Bio &amp; Portofolio</span>
+              </button>
+
               {loggedStudio?.is_super_admin && (
                 <button
                   type="button"
@@ -1038,14 +1052,18 @@ Sekarang kamu bisa langsung paste link folder Google Drive klien dan bagikan hal
                 </div>
               )}
               <h1 className="font-anton text-3xl md:text-4xl text-white uppercase tracking-wider leading-none mt-1">
-                {activeTab === 'subscriptions' && loggedStudio?.is_super_admin
+                {activeTab === 'bio'
+                  ? `Halaman Bio & Portofolio — ${loggedStudio?.studio_name}`
+                  : activeTab === 'subscriptions' && loggedStudio?.is_super_admin
                   ? 'Kelola Member & Lisensi Langganan Fotografer'
                   : loggedStudio?.is_super_admin
                   ? 'Master Studio & Seleksi Foto (Super Admin)'
                   : `Workspace Fotografer — ${loggedStudio?.studio_name}`}
               </h1>
               <p className="font-jakarta text-sm text-slate-400 leading-relaxed mt-1">
-                {activeTab === 'subscriptions' && loggedStudio?.is_super_admin
+                {activeTab === 'bio'
+                  ? `Atur profil bio Instagram, upload karya pilihan, paket harga, & link booking di bukafoto.my.id/${loggedStudio?.studio_slug}/link.`
+                  : activeTab === 'subscriptions' && loggedStudio?.is_super_admin
                   ? 'Khusus Super Admin (Zeevisual): daftarkan fotografer berlangganan, kelola kode akses privat, atur kuota galeri, dan salin pesan aktivasi WhatsApp.'
                   : loggedStudio?.is_super_admin
                   ? 'Kontrol penuh seluruh galeri klien Zeevisual maupun mitra fotografer, salin filter Lightroom, dan pantau aktivitas seleksi foto.'
@@ -1104,21 +1122,33 @@ Sekarang kamu bisa langsung paste link folder Google Drive klien dan bagikan hal
             </div>
           </div>
 
-          {/* Mobile & Desktop Quick Mode Switcher for Super Admin */}
-          {loggedStudio?.is_super_admin && (
-            <div className="flex flex-wrap items-center gap-2.5 pt-4 border-t border-white/10 relative z-10">
-              <button
-                type="button"
-                onClick={() => setActiveTab('galleries')}
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl font-jakarta font-bold text-xs border transition-all ${
-                  activeTab === 'galleries'
-                    ? 'bg-cyan-400 text-slate-950 border-cyan-400 shadow-[0_0_20px_rgba(34,211,238,0.3)]'
-                    : 'bg-white/[0.04] text-slate-300 border-white/10 hover:bg-white/10 hover:text-white'
-                }`}
-              >
-                <Camera className="w-4 h-4" />
-                <span>1. Kelola Galeri Klien</span>
-              </button>
+          {/* Quick Tab Switcher (Visible on mobile & desktop for all subscribed studios) */}
+          <div className="flex flex-wrap items-center gap-2.5 pt-4 border-t border-white/10 relative z-10">
+            <button
+              type="button"
+              onClick={() => setActiveTab('galleries')}
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl font-jakarta font-bold text-xs border transition-all ${
+                activeTab === 'galleries'
+                  ? 'bg-cyan-400 text-slate-950 border-cyan-400 shadow-[0_0_20px_rgba(34,211,238,0.3)]'
+                  : 'bg-white/[0.04] text-slate-300 border-white/10 hover:bg-white/10 hover:text-white'
+              }`}
+            >
+              <Camera className="w-4 h-4" />
+              <span>1. Kelola Galeri Klien</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('bio')}
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl font-jakarta font-bold text-xs border transition-all ${
+                activeTab === 'bio'
+                  ? 'bg-cyan-400 text-slate-950 border-cyan-400 shadow-[0_0_20px_rgba(34,211,238,0.3)]'
+                  : 'bg-white/[0.04] text-slate-300 border-white/10 hover:bg-white/10 hover:text-white'
+              }`}
+            >
+              <Sparkles className="w-4 h-4" />
+              <span>Bio &amp; Portofolio (/link)</span>
+            </button>
+            {loggedStudio?.is_super_admin && (
               <button
                 type="button"
                 onClick={() => setActiveTab('subscriptions')}
@@ -1130,12 +1160,19 @@ Sekarang kamu bisa langsung paste link folder Google Drive klien dan bagikan hal
               >
                 <Crown className="w-4 h-4" />
                 <span>
-                  2. Kelola Langganan Fotografer ({studioList.length} Studio)
+                  Kelola Langganan Fotografer ({studioList.length} Studio)
                 </span>
               </button>
-            </div>
-          )}
+            )}
+          </div>
         </section>
+
+        {/* ==================================================================== */}
+        {/* TAB BIO: STUDIO BIO LINK & PORTFOLIO BUILDER                         */}
+        {/* ==================================================================== */}
+        {activeTab === 'bio' && loggedStudio && (
+          <BioEditorPanel studio={loggedStudio} />
+        )}
 
         {/* ==================================================================== */}
         {/* TAB 2: SUPER ADMIN — KELOLA MEMBER & LANGGANAN FOTOGRAFER            */}

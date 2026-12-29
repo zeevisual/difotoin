@@ -1,0 +1,119 @@
+import { StudioBioProfile } from '@/types/studio-bio';
+
+export function createDefaultStudioBio(params: {
+  studio_slug: string;
+  studio_name?: string;
+  whatsapp?: string;
+}): StudioBioProfile {
+  const cleanSlug = params.studio_slug.trim().toLowerCase() || 'studio';
+  const name = params.studio_name?.trim() || cleanSlug;
+  const cleanWa = (params.whatsapp || '').replace(/\D/g, '').replace(/^0/, '62');
+
+  return {
+    studio_slug: cleanSlug,
+    display_name: name,
+    handle: `@${cleanSlug.replace(/-/g, '_')}`,
+    tagline: 'Moment Told Visually • Fotografi Natural & Editorial',
+    location: 'Indonesia',
+    about_title: `Halo, kami ${name}.`,
+    about_text:
+      `${name} mengabadikan momen terbaik dengan cahaya alami dan sentuhan editorial yang jujur. Setelah sesi pemotretan, kamu bisa memilih foto favorit langsung dari galeri online Bukafoto — tanpa screenshot, tanpa ribet mencatat nomor file.`,
+    avatar_url: '',
+    cover_url: '/hero-album/model-1.jpg',
+    whatsapp: cleanWa,
+    instagram_url: '',
+    tiktok_url: '',
+    website_url: '',
+    booking_email: '',
+    accent_theme: 'gold',
+    is_published: true,
+    verified_badge: true,
+    drive_portfolio_url: '',
+    stats: [
+      { value: '120+', label: 'Sesi Selesai' },
+      { value: '48 Jam', label: 'Estimasi Edit' },
+      { value: '5.0★', label: 'Rating Klien' },
+    ],
+    custom_links: [],
+    packages: [
+      {
+        id: 'pkg-solo',
+        name: 'Solo / Personal',
+        price: 'Rp 350rb',
+        badge: 'Hemat',
+        duration: '60 Menit',
+        description: 'Cocok untuk wisuda, portrait personal, atau foto profil profesional.',
+        features: ['1 Lokasi Outdoor/Studio', '15 Foto Edit Premium', 'Semua File Asli Google Drive', 'Pilih Foto Online via Bukafoto'],
+      },
+      {
+        id: 'pkg-couple',
+        name: 'Couple / Bestie',
+        price: 'Rp 550rb',
+        badge: 'Favorit',
+        duration: '90 Menit',
+        description: 'Sesi santai berdua atau bersama sahabat dengan arahan pose natural.',
+        features: ['1–2 Spot Foto Pilihan', '30 Foto Edit Premium', 'Album Digital 3D Bukafoto', 'Bebas Atur PIN Tamu'],
+        isPopular: true,
+      },
+      {
+        id: 'pkg-family',
+        name: 'Family / Group',
+        price: 'Rp 850rb',
+        badge: 'Lengkap',
+        duration: '120 Menit',
+        description: 'Momen lengkap bersama keluarga besar, rombongan wisuda, atau acara intimate.',
+        features: ['Unlimited Orang / Grup', '50 Foto Edit Premium', 'Album Digital 3D & Unduh HD', 'Prioritas Pengiriman'],
+      },
+    ],
+    testimonials: [
+      {
+        id: 'test-1',
+        clientName: 'Rania & Tim',
+        sessionLabel: 'Sesi Wisuda',
+        quote: 'Hasil fotonya hangat dan natural banget! Pilih foto lewat Bukafoto juga super gampang, gak perlu screenshot satu-satu.',
+      },
+      {
+        id: 'test-2',
+        clientName: 'Dinda & Arif',
+        sessionLabel: 'Pre-Wedding',
+        quote: 'Komunikasinya cepat, diarahkan pose dengan nyaman, dan album digital 3D-nya bikin keluarga langsung jatuh cinta.',
+      },
+    ],
+    portfolio: [
+      {
+        id: 'demo-p1',
+        title: 'Editorial Studio Blue Hour',
+        category: 'Studio',
+        imageUrl: '/hero-album/model-1.jpg',
+        aspectRatio: 'portrait',
+        featured: true,
+        source: 'url',
+      },
+      {
+        id: 'demo-p2',
+        title: 'Soft Monochrome Portrait',
+        category: 'Portrait',
+        imageUrl: '/hero-album/model-2.jpg',
+        aspectRatio: 'portrait',
+        source: 'url',
+      },
+      {
+        id: 'demo-p3',
+        title: 'Golden Hour Street Look',
+        category: 'Wisuda',
+        imageUrl: '/hero-album/model-3.jpg',
+        aspectRatio: 'portrait',
+        source: 'url',
+      },
+      {
+        id: 'demo-p4',
+        title: 'Natural Daylight Close-Up',
+        category: 'Portrait',
+        imageUrl: '/hero-album/model-4.jpg',
+        aspectRatio: 'portrait',
+        source: 'url',
+      },
+    ],
+    updated_at: new Date().toISOString(),
+  };
+}

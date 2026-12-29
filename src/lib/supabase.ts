@@ -20,6 +20,10 @@ import {
   mergeUnsyncedLocalRows,
 } from '@/utils/cloud-sync-merge';
 import { saveGalleryReliablyToSupabase } from '@/utils/gallery-cloud-write';
+import { BIO_SLUG_PREFIX } from '@/types/studio-bio';
+
+const isBioSlug = (slug?: string | null) =>
+  Boolean(slug && slug.toLowerCase().startsWith(BIO_SLUG_PREFIX));
 import {
   isValidPhotoFilename,
   sanitizeSelections,
@@ -648,22 +652,22 @@ export async function fetchAllGalleries(): Promise<GalleryRecord[]> {
       const { data, error } = await db
         .from('galleries')
         .select('*')
+        .not('slug', 'like', '__bio__-%')
         .order('created_at', { ascending: false });
 
       if (!error && data && data.length > 0) {
+        const cleanCloudRows = (data as GalleryRecord[]).filter(
+          (g) => !isBioSlug(g.slug)
+        );
         const merged = await mergeUnsyncedLocalRows({
-          cloudRows: data as GalleryRecord[],
-          localRows: getLocalGalleries(),
+          cloudRows: cleanCloudRows,
+          localRows: getLocalGalleries().filter((g) => !isBioSlug(g.slug)),
           getKey: (g) => g.slug,
-          shouldSkipUpload: (g) => isSeedGalleryId(g.id),
+          shouldSkipUpload: (g) => isSeedGalleryId(g.id) || isBioSlug(g.slug),
           prependUploaded: true,
           uploadRow: async (g) => {
-            const { data: up, error: upErr } = await db
-              .from('galleries')
-              .upsert(g, { onConflict: 'slug' })
-              .select('*')
-              .maybeSingle();
-            return !upErr && up ? (up as GalleryRecord) : null;
+            const saved = await saveGalleryReliablyToSupabase(db, g);
+            return saved.data;
           },
         });
         saveLocalGalleries(merged);
@@ -673,7 +677,7 @@ export async function fetchAllGalleries(): Promise<GalleryRecord[]> {
       // Network/DNS error falls back to local storage
     }
   }
-  return getLocalGalleries();
+  return getLocalGalleries().filter((g) => !isBioSlug(g.slug));
 }
 
 export async function checkCloudDatabaseHealth(): Promise<{
@@ -705,7 +709,9 @@ export async function syncLocalGalleriesToCloud(): Promise<{
   if (!supabase) {
     return { ok: false, synced: 0, failed: 0, error: 'Supabase belum dikonfigurasi.' };
   }
-  const localGalleries = getLocalGalleries().filter((g) => !isSeedGalleryId(g.id));
+  const localGalleries = getLocalGalleries().filter(
+    (g) => !isSeedGalleryId(g.id) && !isBioSlug(g.slug)
+  );
   const localStudios = getLocalStudios().filter(
     (s) => s.id !== LEGACY_DUMMY_STUDIO_ID && s.studio_slug !== 'zeevisual'
   );
@@ -755,6 +761,7 @@ export async function fetchGalleryBySlug(
   shareToken?: string | null
 ): Promise<GalleryRecord | null> {
   const cleanSlug = slug.trim().toLowerCase();
+  if (isBioSlug(cleanSlug)) return null;
   const cleanStudio = studioSlug?.trim().toLowerCase();
 
   if (supabase) {
