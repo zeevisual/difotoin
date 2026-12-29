@@ -25,7 +25,7 @@ export function createDefaultStudioBio(params: {
     tiktok_url: '',
     website_url: '',
     booking_email: '',
-    accent_theme: 'gold',
+    accent_theme: 'cyan',
     is_published: true,
     verified_badge: true,
     drive_portfolio_url: '',
