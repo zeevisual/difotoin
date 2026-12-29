@@ -83,7 +83,13 @@ export default function BioPublicGallery({
       </div>
 
       {/* Signature Bukafoto Sharp Architectural Contact-Sheet Grid */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5">
+      <div
+        className={`grid grid-cols-2 md:grid-cols-3 gap-3.5 sm:gap-5 ${
+          visibleItems.length === 6 || visibleItems.length === 3
+            ? 'lg:grid-cols-3'
+            : 'lg:grid-cols-4'
+        }`}
+      >
         {visibleItems.map((item, idx) => (
           <button
             key={item.id}
