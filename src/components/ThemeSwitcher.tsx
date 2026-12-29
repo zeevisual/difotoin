@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { Check, Palette, X } from 'lucide-react';
 
 type ThemeKey = 'cyan' | 'gold' | 'emerald' | 'rose' | 'violet';
@@ -20,6 +21,7 @@ const COLOR_THEMES: Array<{
 ];
 
 export default function ThemeSwitcher() {
+  const pathname = usePathname();
   const [activeTheme, setActiveTheme] = useState<ThemeKey>('cyan');
   const [isOpen, setIsOpen] = useState(false);
 
@@ -54,6 +56,8 @@ export default function ThemeSwitcher() {
     }
     setIsOpen(false);
   }
+
+  if (pathname?.endsWith('/link')) return null;
 
   const current =
     COLOR_THEMES.find((t) => t.id === activeTheme) || COLOR_THEMES[0];

@@ -134,7 +134,7 @@ export default function BioPublicSections({
                   '/hero-album/model-2.jpg'
                 }
                 alt={profile.display_name}
-                className="w-full h-full object-cover object-top"
+                className="w-full h-full object-cover object-[50%_24%]"
               />
             </div>
           </div>

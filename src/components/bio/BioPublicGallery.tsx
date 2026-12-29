@@ -108,16 +108,16 @@ export default function BioPublicGallery({
                 aria-label={`Buka karya ${item.title}`}
                 className={`relative w-full overflow-hidden bg-[#0B101A] border border-white/10 transition-all duration-500 cursor-zoom-in text-left ${
                   isHeroSpan
-                    ? 'aspect-[4/5] sm:aspect-[16/10] md:max-h-[78vh]'
+                    ? 'aspect-[4/5] sm:aspect-[16/10] md:max-h-[82vh]'
                     : 'aspect-[4/5]'
                 } group-hover:border-white/30 group-hover:shadow-[0_24px_70px_rgba(0,0,0,0.75)]`}
               >
                 <img
                   src={item.imageUrl}
                   alt={item.title}
-                  loading={idx < 3 ? 'eager' : 'lazy'}
+                  loading="eager"
                   decoding="async"
-                  className="w-full h-full object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+                  className="w-full h-full object-cover object-[50%_24%] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#05070B]/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/65 backdrop-blur-md border border-white/20 text-[11px] font-jakarta font-semibold text-white opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300">

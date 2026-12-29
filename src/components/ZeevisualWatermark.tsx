@@ -2,9 +2,13 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { Sparkles } from 'lucide-react';
 
 export default function ZeevisualWatermark() {
+  const pathname = usePathname();
+  if (pathname?.endsWith('/link')) return null;
+
   return (
     <div className="fixed bottom-3.5 left-3.5 z-40 pointer-events-auto select-none">
       <Link

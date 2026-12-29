@@ -159,7 +159,7 @@ export default function BioPublicPageClient({
         </Link>
       </footer>
 
-      <div className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#05070B]/92 backdrop-blur-xl border-t border-white/10 px-4 py-3 flex items-center gap-2.5">
+      <div className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#05070B]/95 backdrop-blur-xl border-t border-white/10 px-4 py-3 flex items-center gap-2.5">
         <button type="button" onClick={() => openBooking()} className={`flex-1 min-h-[44px] rounded-full font-jakarta font-extrabold text-xs uppercase tracking-[0.12em] ${accent.solidBtn}`}>
           Cek Tanggal &amp; Booking
         </button>

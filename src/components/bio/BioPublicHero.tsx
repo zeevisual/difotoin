@@ -54,7 +54,7 @@ export default function BioPublicHero({
       <img
         src={profile.cover_url || '/hero-album/model-1.jpg'}
         alt={profile.display_name}
-        className="absolute inset-0 w-full h-full object-cover object-top scale-[1.02]"
+        className="absolute inset-0 w-full h-full object-cover object-[50%_30%] scale-[1.02]"
       />
       <div className="absolute inset-0 bg-gradient-to-b from-[#05070B]/70 via-[#05070B]/45 to-[#05070B]" />
       <div
