@@ -39,6 +39,19 @@ function renderCustomIcon(icon: BioCustomLink['icon']) {
 
 export default function BioQuickModules({ profile }: BioQuickModulesProps) {
   const accent = BIO_ACCENT_STYLES[profile.accent_theme] || BIO_ACCENT_STYLES.cyan;
+  const moduleCount =
+    1 +
+    (profile.packages.length > 0 ? 1 : 0) +
+    (profile.instagram_url ? 1 : 0) +
+    profile.custom_links.length;
+  const gridColsClass =
+    moduleCount <= 1
+      ? 'sm:grid-cols-1'
+      : moduleCount === 2
+        ? 'sm:grid-cols-2'
+        : moduleCount === 3
+          ? 'sm:grid-cols-2 lg:grid-cols-3'
+          : 'sm:grid-cols-2 lg:grid-cols-4';
 
   return (
     <div className="flex flex-col gap-5">
@@ -60,7 +73,7 @@ export default function BioQuickModules({ profile }: BioQuickModulesProps) {
         </div>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+      <div className={`grid grid-cols-1 ${gridColsClass} gap-3.5`}>
         <a
           href="#karya"
           className="group glass-panel p-4 flex items-center justify-between gap-3 hover:-translate-y-0.5"
