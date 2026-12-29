@@ -6,12 +6,11 @@ import {
   ArrowUpRight,
   Calendar,
   Camera,
-  CheckCircle2,
   MessageCircle,
   Quote,
-  Sparkles,
 } from 'lucide-react';
 import { BIO_ACCENT_STYLES, StudioBioProfile } from '@/types/studio-bio';
+import BioPublicPricelist from '@/components/bio/BioPublicPricelist';
 
 interface BioPublicSectionsProps {
   profile: StudioBioProfile;
@@ -30,99 +29,11 @@ export default function BioPublicSections({
 
   return (
     <>
-      {/* 02 // Glassmorphic Pricelist Modules */}
-      {profile.packages.length > 0 && (
-        <section
-          id="paket"
-          className="w-full max-w-7xl mx-auto px-4 md:px-10 py-14 border-t border-white/10 scroll-mt-20"
-        >
-          <div className="flex flex-col gap-2 mb-9">
-            <span
-              className="font-mono text-[10px] uppercase tracking-[0.26em]"
-              style={{ color: accent.text }}
-            >
-              02 // PRICELIST &amp; PAKET
-            </span>
-            <h2 className="font-jakarta font-extrabold text-2xl sm:text-4xl text-white uppercase tracking-[0.04em]">
-              Pilihan Paket Sesi Foto
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {profile.packages.map((pkg, idx) => (
-              <div
-                key={pkg.id}
-                className="glass-panel p-6 flex flex-col justify-between gap-6 border transition-all duration-300 hover:-translate-y-1"
-                style={{
-                  borderColor: pkg.isPopular
-                    ? accent.primary
-                    : 'rgba(255,255,255,0.14)',
-                  boxShadow: pkg.isPopular ? `0 0 30px ${accent.glow}` : undefined,
-                }}
-              >
-                <div className="flex flex-col gap-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className="font-mono text-[10px] uppercase tracking-[0.18em] px-2.5 py-0.5 border"
-                      style={{
-                        color: accent.text,
-                        borderColor: accent.border,
-                        background: accent.softBg,
-                      }}
-                    >
-                      {String(idx + 1).padStart(2, '0')} // {pkg.badge || pkg.duration || 'Paket'}
-                    </span>
-                    {pkg.isPopular && (
-                      <Sparkles className="w-4 h-4" style={{ color: accent.primary }} />
-                    )}
-                  </div>
-                  <div>
-                    <h3 className="font-jakarta font-bold text-xl text-white uppercase tracking-wide">
-                      {pkg.name}
-                    </h3>
-                    <p
-                      className="font-jakarta font-extrabold text-3xl mt-1"
-                      style={{ color: accent.primary }}
-                    >
-                      {pkg.price}
-                    </p>
-                  </div>
-                  <p className="font-jakarta text-xs text-slate-300 leading-relaxed">
-                    {pkg.description}
-                  </p>
-                  <ul className="flex flex-col gap-2 pt-3 border-t border-white/10">
-                    {pkg.features.map((f) => (
-                      <li
-                        key={f}
-                        className="flex items-start gap-2 font-jakarta text-xs text-slate-200"
-                      >
-                        <CheckCircle2
-                          className="w-3.5 h-3.5 shrink-0 mt-0.5"
-                          style={{ color: accent.primary }}
-                        />
-                        <span>{f}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => onOpenBooking(`${pkg.name} (${pkg.price})`)}
-                  className={`btn-futuristic w-full min-h-[46px] font-jakarta font-extrabold text-xs uppercase tracking-[0.14em] inline-flex items-center justify-center gap-1.5 ${
-                    pkg.isPopular
-                      ? accent.solidBtn
-                      : 'bg-white/10 hover:bg-white/20 text-white border border-white/15'
-                  }`}
-                >
-                  <span>Pilih Paket Ini</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
+      <BioPublicPricelist
+        packages={profile.packages}
+        accentTheme={profile.accent_theme}
+        onOpenBooking={onOpenBooking}
+      />
 
       {/* 03 // Studio Profile + Testimonials */}
       <section

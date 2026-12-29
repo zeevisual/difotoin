@@ -11,6 +11,7 @@ export interface BioPortfolioItem {
 
 export interface BioPackageItem {
   id: string;
+  category?: string;
   name: string;
   price: string;
   badge?: string;

@@ -132,11 +132,32 @@ export default function BioPublicBookingModal({
                 onChange={(e) => setSelectedPkg(e.target.value)}
                 className="bg-[#0B1220] text-white border border-white/15 rounded-xl px-3.5 py-2.5 text-xs font-jakarta focus:outline-none focus:border-white/40"
               >
-                {packages.map((p) => (
-                  <option key={p.id} value={`${p.name} (${p.price})`}>
-                    {p.name} — {p.price}
-                  </option>
-                ))}
+                {(() => {
+                  const groups = Array.from(
+                    new Set(packages.map((p) => (p.category || '').trim() || 'Umum'))
+                  );
+                  if (groups.length <= 1) {
+                    return packages.map((p) => (
+                      <option key={p.id} value={`${p.name} (${p.price})`}>
+                        {p.name} — {p.price}
+                      </option>
+                    ));
+                  }
+                  return groups.map((grp) => (
+                    <optgroup key={grp} label={grp}>
+                      {packages
+                        .filter((p) => ((p.category || '').trim() || 'Umum') === grp)
+                        .map((p) => (
+                          <option
+                            key={p.id}
+                            value={`${grp} — ${p.name} (${p.price})`}
+                          >
+                            {p.name} — {p.price}
+                          </option>
+                        ))}
+                    </optgroup>
+                  ));
+                })()}
                 <option value="Custom / Konsultasi Dulu">
                   Custom / Konsultasi Dulu
                 </option>
