@@ -10,6 +10,7 @@ interface HeroModelPhoto {
   filename: string;
   title: string;
   tag: string;
+  objectPos?: string;
 }
 
 const HERO_MODEL_PHOTOS: HeroModelPhoto[] = [
@@ -17,29 +18,49 @@ const HERO_MODEL_PHOTOS: HeroModelPhoto[] = [
     id: 'm1',
     src: '/hero-album/model-1.jpg',
     filename: 'BF_0104.JPG',
-    title: 'Neon Editorial Studio',
-    tag: 'Studio Portrait',
+    title: 'Crimson Veil Silhouette',
+    tag: 'Editorial Portrait',
+    objectPos: '50% 28%',
   },
   {
     id: 'm2',
     src: '/hero-album/model-2.jpg',
     filename: 'BF_0118.JPG',
-    title: 'Monochrome Velvet',
-    tag: 'Lookbook',
+    title: 'Starburst Night Frame',
+    tag: 'Wisuda',
+    objectPos: '50% 52%',
   },
   {
     id: 'm3',
     src: '/hero-album/model-3.jpg',
     filename: 'BF_0132.JPG',
-    title: 'Golden Street Editorial',
-    tag: 'Fashion Outdoor',
+    title: 'Terracotta Wall Session',
+    tag: 'Wisuda',
+    objectPos: '50% 35%',
   },
   {
     id: 'm4',
     src: '/hero-album/model-4.jpg',
     filename: 'BF_0149.JPG',
-    title: 'Cyan Daylight Frame',
-    tag: 'Beauty Close-Up',
+    title: 'Sunlit Campus Portrait',
+    tag: 'Wisuda',
+    objectPos: '50% 52%',
+  },
+  {
+    id: 'm5',
+    src: '/hero-album/model-5.jpg',
+    filename: 'BF_0162.JPG',
+    title: 'Grand Chandelier Hall',
+    tag: 'Wisuda',
+    objectPos: '50% 48%',
+  },
+  {
+    id: 'm6',
+    src: '/hero-album/model-6.jpg',
+    filename: 'BF_0175.JPG',
+    title: 'Archway Sapphire Kebaya',
+    tag: 'Wisuda',
+    objectPos: '50% 56%',
   },
 ];
 
@@ -128,7 +149,8 @@ export default function HeroFloatingAlbum() {
                 <img
                   src={photo.src}
                   alt={photo.title}
-                  className="w-full h-full object-cover object-top"
+                  className="w-full h-full object-cover"
+                  style={{ objectPosition: photo.objectPos || '50% 35%' }}
                   loading="eager"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#050811]/90 via-transparent to-[#050811]/20" />

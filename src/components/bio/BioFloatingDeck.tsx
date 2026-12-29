@@ -20,7 +20,7 @@ export default function BioFloatingDeck({
   onOpenLightbox,
 }: BioFloatingDeckProps) {
   const accent = BIO_ACCENT_STYLES[accentTheme] || BIO_ACCENT_STYLES.cyan;
-  const deckItems = items.slice(0, 5);
+  const deckItems = items.slice(0, 6);
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const total = deckItems.length;
@@ -119,7 +119,7 @@ export default function BioFloatingDeck({
                   src={photo.imageUrl}
                   alt={photo.title}
                   loading="eager"
-                  className="w-full h-full object-cover object-[50%_24%]"
+                  className="w-full h-full object-cover object-center"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#04070E]/92 via-transparent to-[#04070E]/20" />
 

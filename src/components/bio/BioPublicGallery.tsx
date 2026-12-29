@@ -97,7 +97,7 @@ export default function BioPublicGallery({
                 src={item.imageUrl}
                 alt={item.title}
                 loading="eager"
-                className="w-full h-full object-cover object-[50%_24%] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]"
+                className="w-full h-full object-cover object-center transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#04070F]/85 via-transparent to-transparent opacity-80 group-hover:opacity-100 transition-opacity" />
 
