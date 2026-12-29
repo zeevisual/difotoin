@@ -26,7 +26,7 @@ export default function ThemeSwitcher() {
   const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined' || pathname?.endsWith('/link')) return;
     try {
       const saved = window.localStorage.getItem(THEME_STORAGE_KEY) as ThemeKey | null;
       if (saved && COLOR_THEMES.some((t) => t.id === saved)) {
@@ -40,7 +40,7 @@ export default function ThemeSwitcher() {
     } catch {
       // ignore storage errors
     }
-  }, []);
+  }, [pathname]);
 
   function applyTheme(next: ThemeKey) {
     setActiveTheme(next);

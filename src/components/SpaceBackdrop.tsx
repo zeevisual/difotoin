@@ -20,9 +20,9 @@ const SMALL_STARS = Array.from({ length: 95 }, (_, i) => {
     delay: `${delay}s`,
     duration: `${duration}s`,
     colorClass: isCyan
-      ? 'bg-sky-300 shadow-[0_0_8px_#38bdf8]'
+      ? 'bg-cyan-300 shadow-[0_0_8px_rgb(var(--accent-300))]'
       : isWarmGold
-        ? 'bg-amber-200/90 shadow-[0_0_6px_rgba(253,230,138,0.85)]'
+        ? 'bg-cyan-200/90 shadow-[0_0_6px_rgb(var(--accent-200)/0.85)]'
         : 'bg-white shadow-[0_0_5px_rgba(255,255,255,0.9)]',
   };
 });
@@ -102,8 +102,14 @@ export default function SpaceBackdrop() {
       aria-hidden="true"
       className="fixed inset-0 z-0 pointer-events-none overflow-hidden select-none bg-[#010307]"
     >
-      {/* 1. Deep Space Ambient Gradient */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_68%_62%,rgba(14,165,233,0.10)_0%,rgba(2,5,13,0.92)_48%,rgba(1,2,5,1)_100%)]" />
+      {/* 1. Deep Space Ambient Gradient (Theme-Reactive) */}
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(circle at 68% 62%, rgb(var(--accent-500) / 0.14) 0%, rgba(2,5,13,0.92) 48%, rgba(1,2,5,1) 100%)',
+        }}
+      />
 
       {/* 2. Interactive Parallax Twinkling Starfield */}
       <div
@@ -137,9 +143,24 @@ export default function SpaceBackdrop() {
             }}
             className="absolute w-3 h-3 flex items-center justify-center animate-twinkle-sparkle"
           >
-            <span className="absolute w-full h-[1px] bg-gradient-to-r from-transparent via-sky-200 to-transparent" />
-            <span className="absolute h-full w-[1px] bg-gradient-to-b from-transparent via-sky-200 to-transparent" />
-            <span className="w-1 h-1 rounded-full bg-white shadow-[0_0_8px_#38bdf8]" />
+            <span
+              className="absolute w-full h-[1px]"
+              style={{
+                background:
+                  'linear-gradient(90deg, transparent, rgb(var(--accent-200)), transparent)',
+              }}
+            />
+            <span
+              className="absolute h-full w-[1px]"
+              style={{
+                background:
+                  'linear-gradient(180deg, transparent, rgb(var(--accent-200)), transparent)',
+              }}
+            />
+            <span
+              className="w-1 h-1 rounded-full bg-white"
+              style={{ boxShadow: '0 0 8px rgb(var(--accent-400))' }}
+            />
           </div>
         ))}
       </div>
@@ -149,8 +170,8 @@ export default function SpaceBackdrop() {
         ref={moonLayerRef}
         className="absolute top-[14%] left-[46%] w-5 h-5 md:w-6 md:h-6 rounded-full opacity-85 will-change-transform"
         style={{
-          boxShadow: 'inset -4px -2px 0 0 rgba(224, 242, 254, 0.9)',
-          filter: 'drop-shadow(0 0 6px rgba(56, 189, 248, 0.45))',
+          boxShadow: 'inset -4px -2px 0 0 rgb(var(--accent-200) / 0.9)',
+          filter: 'drop-shadow(0 0 6px rgb(var(--accent-400) / 0.5))',
           transform: 'rotate(-15deg)',
         }}
       />
@@ -183,7 +204,7 @@ export default function SpaceBackdrop() {
           style={{
             isolation: 'isolate',
             background:
-              'radial-gradient(circle at 25% 22%, #1e4b6b 0%, #0c2b47 32%, #051324 58%, #010409 85%)',
+              'radial-gradient(circle at 25% 22%, rgb(var(--accent-500) / 0.42) 0%, rgb(var(--accent-500) / 0.18) 34%, #050a14 62%, #010409 86%)',
             boxShadow:
               '-10px -10px 48px rgb(var(--accent-400) / 0.36), -2px -2px 14px rgb(var(--accent-200) / 0.5), inset 18px 18px 52px rgb(var(--accent-400) / 0.48), inset 3px 3px 12px rgb(var(--accent-200) / 0.72)',
           }}

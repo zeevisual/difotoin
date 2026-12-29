@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import {
   BIO_ACCENT_STYLES,
+  BioAccentTheme,
   BioPortfolioItem,
   StudioBioProfile,
 } from '@/types/studio-bio';
@@ -53,20 +54,49 @@ export default function BioPublicPageClient({
     async function load() {
       setIsLoading(true);
       const sub = await fetchStudioSubscriptionBySlug(studioSlug);
-      const { profile: loaded } = await fetchStudioBio(studioSlug, {
+      const { profile: loaded, isDefault } = await fetchStudioBio(studioSlug, {
         studio_name: sub?.studio_name || studioSlug,
         whatsapp: sub?.whatsapp_number || '',
       });
-      if (active) {
-        setProfile(loaded);
-        setIsLoading(false);
+      if (!active) return;
+
+      let resolvedTheme: BioAccentTheme = loaded.accent_theme || 'cyan';
+      if (isDefault && typeof window !== 'undefined') {
+        try {
+          const savedSiteTheme = window.localStorage.getItem(
+            'bukafoto_color_theme_v1'
+          ) as BioAccentTheme | null;
+          if (savedSiteTheme && savedSiteTheme in BIO_ACCENT_STYLES) {
+            resolvedTheme = savedSiteTheme;
+          }
+        } catch {
+          // ignore storage access errors
+        }
       }
+      setProfile({ ...loaded, accent_theme: resolvedTheme });
+      setIsLoading(false);
     }
     void load();
     return () => {
       active = false;
     };
   }, [studioSlug]);
+
+  useEffect(() => {
+    if (!profile || typeof document === 'undefined') return;
+    const html = document.documentElement;
+    const prevTheme = html.getAttribute('data-theme');
+    const theme = profile.accent_theme || 'cyan';
+    if (theme === 'cyan') {
+      html.removeAttribute('data-theme');
+    } else {
+      html.setAttribute('data-theme', theme);
+    }
+    return () => {
+      if (prevTheme) html.setAttribute('data-theme', prevTheme);
+      else html.removeAttribute('data-theme');
+    };
+  }, [profile]);
 
   if (isLoading || !profile) {
     return (
