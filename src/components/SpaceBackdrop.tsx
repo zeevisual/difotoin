@@ -168,7 +168,7 @@ export default function SpaceBackdrop() {
       {/* 3. Crisp Vector Crescent Moon in High Orbit */}
       <div
         ref={moonLayerRef}
-        className="absolute top-[14%] left-[46%] w-5 h-5 md:w-6 md:h-6 rounded-full opacity-85 will-change-transform"
+        className="absolute top-[11%] right-[12%] md:right-auto md:top-[14%] md:left-[46%] w-5 h-5 md:w-6 md:h-6 rounded-full opacity-55 will-change-transform"
         style={{
           boxShadow: 'inset -4px -2px 0 0 rgb(var(--accent-200) / 0.9)',
           filter: 'drop-shadow(0 0 6px rgb(var(--accent-400) / 0.5))',

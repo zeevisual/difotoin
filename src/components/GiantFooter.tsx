@@ -11,7 +11,7 @@ export function GiantFooter({
   studioSlug = 'zeevisual',
 }: GiantFooterProps) {
   return (
-    <footer className="w-full bg-[#05070B]/80 backdrop-blur-md border-t border-white/[0.08] pt-12 pb-16 sm:pb-10 px-4 md:px-10 mt-20 relative overflow-hidden select-none">
+    <footer className="w-full bg-[#05070B]/80 backdrop-blur-md border-t border-white/[0.08] pt-12 pb-20 px-4 md:px-10 mt-20 relative overflow-hidden select-none">
       <div className="max-w-7xl mx-auto flex flex-col items-center text-center relative z-10">
         <span className="font-jakarta text-xs text-slate-400 mb-4">
           {studioName} — Album digital &amp; pilih foto klien

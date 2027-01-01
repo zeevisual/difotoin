@@ -45,7 +45,7 @@ export const SUBSCRIPTION_PLANS: PricingPlan[] = [
     periodLabel: '/ 90 hari',
     duration_days: 90,
     max_galleries: 100,
-    badge: 'Paling Laris ★',
+    badge: 'Paling laris',
     isPopular: true,
     features: [
       'Kuota hingga 100 Galeri Klien',

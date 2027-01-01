@@ -112,8 +112,8 @@ export default function HomePage() {
 
         {/* Split Hero — Calm Space Left, Real 3D Portfolio Right */}
         <div className="relative z-10 max-w-7xl w-full mx-auto px-6 md:px-10 py-14 md:py-20 flex flex-col lg:flex-row items-center justify-between gap-12">
-          <div className="max-w-xl flex flex-col gap-5 animate-fade-up">
-            <h1 className="font-jakarta font-semibold text-4xl sm:text-6xl text-white tracking-[-0.03em] leading-[1.04]">
+          <div className="max-w-2xl flex flex-col gap-5 animate-fade-up">
+            <h1 className="font-jakarta font-semibold text-4xl sm:text-5xl xl:text-[54px] text-white tracking-[-0.03em] leading-[1.06]">
               Album digital dan pilih foto klien langsung dari Google Drive
             </h1>
 
