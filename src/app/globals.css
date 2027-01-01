@@ -77,85 +77,72 @@
   background-color: transparent;
 }
 
-/* Glassmorphism surfaces with subtle interactive hover lift & cyan border glow */
+/* Glassmorphism surfaces — quiet darkroom hairlines, depth via surface step */
 .glass-header {
-  background: rgba(5, 8, 15, 0.68);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(5, 8, 15, 0.78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .glass-panel {
   position: relative;
-  background: rgba(12, 18, 30, 0.46);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(12, 16, 26, 0.62);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   transition:
-    border-color 0.35s ease,
-    box-shadow 0.35s ease,
-    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 0.35s ease;
+    border-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .glass-panel:hover {
-  border-color: rgb(var(--accent-400) / 0.32);
-  box-shadow: 0 10px 36px -12px rgb(var(--accent-400) / 0.16);
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(15, 20, 32, 0.72);
 }
 
-/* Lightweight GPU-accelerated surface for large photo grids (avoids hundreds of backdrop-filter blur passes) */
+/* Lightweight GPU-accelerated surface for large photo grids */
 .photo-card-surface {
   position: relative;
-  background: rgba(9, 14, 24, 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(9, 13, 22, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   contain: layout style paint;
-  transition:
-    border-color 0.25s ease,
-    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: border-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .photo-card-surface:hover {
-  border-color: rgb(var(--accent-400) / 0.45);
+  border-color: rgba(255, 255, 255, 0.24);
 }
 
 .glass-panel-strong {
-  background: rgba(8, 12, 22, 0.84);
-  backdrop-filter: blur(26px);
-  -webkit-backdrop-filter: blur(26px);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(9, 13, 22, 0.9);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .glass-pill {
   background: rgb(var(--accent-400) / 0.1);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgb(var(--accent-400) / 0.3);
+  border: 1px solid rgb(var(--accent-400) / 0.24);
 }
 
-/* Interactive Shimmer Button Effect */
+/* Tactile button interaction without shimmer sweep */
 .btn-futuristic {
   position: relative;
-  overflow: hidden;
-  transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    background-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-.btn-futuristic::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -120%;
-  width: 65%;
-  height: 100%;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(255, 255, 255, 0.45),
-    transparent
-  );
-  transform: skewX(-20deg);
-  transition: left 0.65s ease;
+.btn-futuristic:active {
+  transform: scale(0.98);
 }
-.btn-futuristic:hover::after {
-  left: 140%;
+.btn-futuristic:focus-visible,
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid rgb(var(--accent-400) / 0.75);
+  outline-offset: 2px;
 }
 
 /* Twinkling Star Animations (Opacity-only for zero layout/rasterization cost) */
@@ -308,11 +295,11 @@
 }
 
 .animate-fade-up {
-  animation: fadeSlideUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: fadeSlideUp 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-lightbox-photo {
-  animation: lightboxFadeZoom 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: lightboxFadeZoom 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 /* Interactive Client Guide Micro-Animations */

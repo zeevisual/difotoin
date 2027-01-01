@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { ArrowUpRight, CheckCircle2, Sparkles } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2 } from 'lucide-react';
 import {
   BIO_ACCENT_STYLES,
   BioAccentTheme,
@@ -24,10 +24,9 @@ export default function BioPublicPricelist({
   const accent = BIO_ACCENT_STYLES[accentTheme] || BIO_ACCENT_STYLES.cyan;
 
   const themes = useMemo(() => {
-    const uniq = Array.from(
+    return Array.from(
       new Set(packages.map((p) => (p.category || '').trim() || DEFAULT_THEME))
     );
-    return uniq;
   }, [packages]);
 
   const [selectedTheme, setSelectedTheme] = useState<string>('');
@@ -48,22 +47,18 @@ export default function BioPublicPricelist({
   return (
     <section
       id="paket"
-      className="w-full max-w-7xl mx-auto px-4 md:px-10 py-14 border-t border-white/10 scroll-mt-20"
+      className="w-full max-w-7xl mx-auto px-6 md:px-10 py-16 border-t border-white/[0.08] scroll-mt-20"
     >
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-9">
-        <div className="flex flex-col gap-2">
-          <span
-            className="font-mono text-[10px] uppercase tracking-[0.26em]"
-            style={{ color: accent.text }}
-          >
-            02 // PRICELIST &amp; PAKET
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-8">
+        <div className="flex flex-col gap-1">
+          <span className="font-mono text-xs tabular-nums" style={{ color: accent.text }}>
+            02 · Pricelist &amp; paket
           </span>
-          <h2 className="font-jakarta font-extrabold text-2xl sm:text-4xl text-white uppercase tracking-[0.04em]">
-            Pilihan Paket Sesi Foto
+          <h2 className="font-jakarta font-semibold text-2xl sm:text-3xl text-white tracking-[-0.02em]">
+            Pilihan paket sesi foto
           </h2>
         </div>
 
-        {/* Theme Switcher Tabs (Wisuda, Wedding, dll.) */}
         {themes.length > 1 && (
           <div className="flex flex-wrap items-center gap-2">
             {themes.map((theme) => {
@@ -76,14 +71,11 @@ export default function BioPublicPricelist({
                   key={theme}
                   type="button"
                   onClick={() => setSelectedTheme(theme)}
-                  className={`min-h-[40px] px-4 font-jakarta text-[11px] font-bold uppercase tracking-[0.14em] border transition-all ${
+                  className={`h-9 px-4 rounded-lg font-jakarta text-xs font-medium border transition-colors tabular-nums ${
                     active
                       ? `${accent.solidBtn} border-transparent`
-                      : 'glass-panel text-slate-300 border-white/15 hover:text-white'
+                      : 'glass-panel text-slate-300 hover:text-white'
                   }`}
-                  style={
-                    active ? { boxShadow: `0 0 18px ${accent.glow}` } : undefined
-                  }
                 >
                   {theme} ({count})
                 </button>
@@ -93,9 +85,8 @@ export default function BioPublicPricelist({
         )}
       </div>
 
-      {/* Responsive Grid matching package count */}
       <div
-        className={`grid grid-cols-1 gap-5 ${
+        className={`grid grid-cols-1 gap-4 ${
           visiblePackages.length === 1
             ? 'md:grid-cols-1 max-w-lg'
             : visiblePackages.length === 2
@@ -113,38 +104,29 @@ export default function BioPublicPricelist({
           return (
             <div
               key={pkg.id}
-              className="glass-panel p-6 flex flex-col justify-between gap-6 border transition-all duration-300 hover:-translate-y-1 animate-fade-up"
+              className="glass-panel rounded-xl p-6 flex flex-col justify-between gap-6 border animate-fade-up"
               style={{
                 borderColor: pkg.isPopular
                   ? accent.primary
-                  : 'rgba(255,255,255,0.14)',
-                boxShadow: pkg.isPopular ? `0 0 30px ${accent.glow}` : undefined,
+                  : 'rgba(255,255,255,0.08)',
               }}
             >
               <div className="flex flex-col gap-3">
                 <div className="flex items-center justify-between gap-2">
                   <span
-                    className="font-mono text-[10px] uppercase tracking-[0.18em] px-2.5 py-0.5 border"
-                    style={{
-                      color: accent.text,
-                      borderColor: accent.border,
-                      background: accent.softBg,
-                    }}
+                    className="font-mono text-xs tabular-nums"
+                    style={{ color: pkg.isPopular ? accent.text : '#94a3b8' }}
                   >
-                    {String(idx + 1).padStart(2, '0')} //{' '}
-                    {pkg.badge || pkg.duration || pkgTheme}
+                    {String(idx + 1).padStart(2, '0')} · {pkg.badge || pkg.duration || pkgTheme}
                   </span>
-                  {pkg.isPopular && (
-                    <Sparkles className="w-4 h-4" style={{ color: accent.primary }} />
-                  )}
                 </div>
                 <div>
-                  <h3 className="font-jakarta font-bold text-xl text-white uppercase tracking-wide">
+                  <h3 className="font-jakarta font-medium text-base text-white">
                     {pkg.name}
                   </h3>
                   <p
-                    className="font-jakarta font-extrabold text-3xl mt-1"
-                    style={{ color: accent.primary }}
+                    className="font-jakarta font-semibold text-3xl mt-1 tabular-nums tracking-[-0.02em]"
+                    style={{ color: pkg.isPopular ? accent.primary : '#ffffff' }}
                   >
                     {pkg.price}
                   </p>
@@ -152,14 +134,15 @@ export default function BioPublicPricelist({
                 <p className="font-jakarta text-xs text-slate-300 leading-relaxed">
                   {pkg.description}
                 </p>
-                <ul className="flex flex-col gap-2 pt-3 border-t border-white/10">
+                <ul className="flex flex-col gap-2 pt-3 border-t border-white/[0.08]">
                   {pkg.features.map((f) => (
                     <li
                       key={f}
-                      className="flex items-start gap-2 font-jakarta text-xs text-slate-200"
+                      className="flex items-start gap-2 font-jakarta text-xs text-slate-300"
                     >
                       <CheckCircle2
-                        className="w-3.5 h-3.5 shrink-0 mt-0.5"
+                        className="w-4 h-4 shrink-0 mt-0.5"
+                        strokeWidth={1.5}
                         style={{ color: accent.primary }}
                       />
                       <span>{f}</span>
@@ -171,14 +154,14 @@ export default function BioPublicPricelist({
               <button
                 type="button"
                 onClick={() => onOpenBooking(bookingLabel)}
-                className={`btn-futuristic w-full min-h-[46px] font-jakarta font-extrabold text-xs uppercase tracking-[0.14em] inline-flex items-center justify-center gap-1.5 ${
+                className={`btn-futuristic w-full h-11 rounded-lg font-jakarta font-medium text-sm inline-flex items-center justify-center gap-1.5 ${
                   pkg.isPopular
                     ? accent.solidBtn
-                    : 'bg-white/10 hover:bg-white/20 text-white border border-white/15'
+                    : 'bg-white/[0.08] hover:bg-white/[0.14] text-white border border-white/10'
                 }`}
               >
-                <span>Pilih Paket Ini</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
+                <span>Pilih paket</span>
+                <ArrowUpRight className="w-4 h-4" strokeWidth={1.5} />
               </button>
             </div>
           );

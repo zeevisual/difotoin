@@ -1,13 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import {
-  Building2,
-  Check,
-  Copy,
-  MessageCircle,
-  ShieldCheck,
-} from 'lucide-react';
+import { Building2, Check, Copy, MessageCircle } from 'lucide-react';
 import { SUPER_ADMIN_WA_NUMBER } from '@/lib/supabase';
 import { formatRupiah } from '@/utils/pricing-plans';
 
@@ -52,7 +46,7 @@ export default function BsiBankTransferCard({
     `Halo Admin Bukafoto (Ziyad Fadhillah), saya sudah transfer via Bank BSI (${BSI_ACCOUNT_NUMBER})` +
     (planTitle ? ` untuk paket *${planTitle}*` : ' untuk langganan Studio Bukafoto') +
     (amount ? ` senilai *${formatRupiah(amount)}*` : '') +
-    `.\n\nBerikut saya lampirkan *screenshot bukti transfer* untuk aktivasi akun studio saya. Terima kasih!`;
+    `.\n\nBerikut saya lampirkan *screenshot bukti transfer* untuk aktivasi akun studio saya. Terima kasih.`;
 
   const waUrl =
     customWaUrl ||
@@ -60,59 +54,57 @@ export default function BsiBankTransferCard({
 
   return (
     <div
-      className={`glass-panel border border-emerald-400/35 bg-emerald-400/[0.04] rounded-2xl flex flex-col gap-3.5 ${
-        compact ? 'p-4' : 'p-5 md:p-6'
+      className={`glass-panel rounded-xl border-white/10 flex flex-col gap-4 ${
+        compact ? 'p-4' : 'p-6'
       }`}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex items-center gap-2 text-emerald-300 font-jakarta font-bold text-[11px] uppercase tracking-[0.16em]">
-          <Building2 className="w-4 h-4 shrink-0" />
-          <span>Transfer Langsung • {BSI_BANK_NAME}</span>
+        <div className="inline-flex items-center gap-2 text-slate-200 font-jakarta font-medium text-sm">
+          <Building2 className="w-4 h-4 text-emerald-400 shrink-0" strokeWidth={1.5} />
+          <span>Transfer langsung — {BSI_BANK_NAME}</span>
         </div>
-        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-400/15 border border-emerald-400/35 font-mono text-[10px] font-bold text-emerald-200">
-          <ShieldCheck className="w-3 h-3" />
-          REKENING RESMI
+        <span className="font-mono text-xs text-emerald-400">
+          Rekening resmi
         </span>
       </div>
 
       <div
         className={`flex flex-col ${
           compact ? 'gap-3' : 'md:flex-row md:items-center md:justify-between gap-4'
-        } bg-[#060D1A]/80 border border-white/10 rounded-xl p-4`}
+        } bg-[#060A13]/80 border border-white/[0.08] rounded-lg p-4`}
       >
         <div className="flex flex-col gap-1">
-          <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-slate-400">
-            NO. REKENING BSI
+          <span className="font-mono text-xs text-slate-400">
+            No. rekening BSI
           </span>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="font-mono font-extrabold text-xl sm:text-2xl tracking-[0.12em] text-white">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="font-mono font-semibold text-xl sm:text-2xl tracking-[0.06em] text-white tabular-nums">
               {BSI_ACCOUNT_NUMBER}
             </span>
             <button
               type="button"
               onClick={handleCopyRek}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-jakarta font-bold text-[11px] transition-all ${
+              className={`btn-futuristic inline-flex items-center gap-1.5 h-8 px-3 rounded-md font-jakarta font-medium text-xs ${
                 copiedRek
-                  ? 'bg-emerald-400 text-slate-950'
-                  : 'bg-white/10 hover:bg-emerald-400/20 text-emerald-200 border border-emerald-400/35'
+                  ? 'bg-emerald-500 text-slate-950'
+                  : 'bg-white/[0.08] hover:bg-white/[0.14] text-slate-200 border border-white/10'
               }`}
             >
               {copiedRek ? (
                 <>
-                  <Check className="w-3.5 h-3.5" />
-                  <span>Tersalin!</span>
+                  <Check className="w-3.5 h-3.5" strokeWidth={1.5} />
+                  <span>Tersalin</span>
                 </>
               ) : (
                 <>
-                  <Copy className="w-3.5 h-3.5" />
-                  <span>Salin No. Rek</span>
+                  <Copy className="w-3.5 h-3.5" strokeWidth={1.5} />
+                  <span>Salin</span>
                 </>
               )}
             </button>
           </div>
-          <span className="font-jakarta text-xs text-slate-300 mt-0.5">
-            Atas Nama:{' '}
-            <strong className="text-white font-bold">{BSI_ACCOUNT_HOLDER}</strong>
+          <span className="font-jakarta text-xs text-slate-400 mt-0.5">
+            Atas nama <span className="text-slate-200 font-medium">{BSI_ACCOUNT_HOLDER}</span>
           </span>
         </div>
 
@@ -120,22 +112,17 @@ export default function BsiBankTransferCard({
           href={waUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-jakarta font-extrabold text-xs uppercase tracking-[0.12em] shadow-[0_0_24px_rgba(52,211,153,0.28)] transition-all shrink-0"
+          className="btn-futuristic inline-flex items-center justify-center gap-2 h-11 px-5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-jakarta font-medium text-sm shrink-0 whitespace-nowrap"
         >
-          <MessageCircle className="w-4 h-4 shrink-0" />
-          <span>Kirim Bukti Transfer ke WA</span>
+          <MessageCircle className="w-4 h-4 shrink-0" strokeWidth={1.5} />
+          <span>Kirim bukti transfer ke WA</span>
         </a>
       </div>
 
-      <p className="font-jakarta text-[11px] sm:text-xs text-slate-300 leading-relaxed">
-        <strong className="text-emerald-300">Cara Bayar:</strong> Transfer sesuai
-        nominal paket ke rekening{' '}
-        <strong className="text-white">BSI {BSI_ACCOUNT_NUMBER}</strong> a.n.{' '}
-        <strong className="text-white">{BSI_ACCOUNT_HOLDER}</strong>, lalu{' '}
-        <strong className="text-emerald-200">
-          wajib kirim screenshot bukti transfer ke WhatsApp Admin (089614114644)
-        </strong>{' '}
-        agar akun studio Anda langsung diaktifkan.
+      <p className="font-jakarta text-xs text-slate-400 leading-relaxed">
+        Transfer sesuai nominal paket ke BSI {BSI_ACCOUNT_NUMBER} a.n.{' '}
+        {BSI_ACCOUNT_HOLDER}, lalu wajib kirim screenshot bukti transfer ke
+        WhatsApp admin (089614114644) untuk aktivasi akun studio.
       </p>
     </div>
   );
