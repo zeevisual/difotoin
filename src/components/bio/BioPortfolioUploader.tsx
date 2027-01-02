@@ -166,7 +166,7 @@ export default function BioPortfolioUploader({
             type="button"
             disabled={isUploading}
             onClick={() => fileRef.current?.click()}
-            className="w-full py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-jakarta font-extrabold text-xs uppercase tracking-wider inline-flex items-center justify-center gap-2 disabled:opacity-60"
+            className="w-full py-2.5 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-jakarta font-medium text-xs inline-flex items-center justify-center gap-2 disabled:opacity-60"
           >
             {isUploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ImagePlus className="w-4 h-4" />}
             <span>{isUploading ? 'Mengompresi...' : 'Pilih Foto dari HP / Laptop'}</span>

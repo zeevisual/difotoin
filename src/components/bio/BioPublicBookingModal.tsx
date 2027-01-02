@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Calendar, MapPin, MessageCircle, Sparkles, X } from 'lucide-react';
+import { Calendar, MapPin, MessageCircle, X } from 'lucide-react';
 import {
   BIO_ACCENT_STYLES,
   BioAccentTheme,
@@ -64,7 +64,7 @@ export default function BioPublicBookingModal({
       location.trim() ? `• Lokasi / Kampus: ${location.trim()}` : '',
       note.trim() ? `• Catatan: ${note.trim()}` : '',
       '',
-      'Apakah jadwal tersebut masih tersedia? Terima kasih!',
+      'Apakah jadwal tersebut masih tersedia? Terima kasih.',
     ].filter((l) => l !== '');
 
     const url = cleanWa
@@ -84,26 +84,23 @@ export default function BioPublicBookingModal({
       aria-label="Form Cek Jadwal Booking"
     >
       <div
-        className="w-full max-w-md rounded-2xl bg-[#0A0E16]/95 border border-white/15 shadow-[0_28px_80px_rgba(0,0,0,0.85)] overflow-hidden animate-fade-up"
+        className="w-full max-w-md rounded-xl bg-[#0A0E16]/95 border border-white/12 shadow-[0_24px_64px_rgba(0,0,0,0.75)] overflow-hidden animate-fade-up"
         onClick={(e) => e.stopPropagation()}
       >
         <div
-          className="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-3"
+          className="px-5 py-4 border-b border-white/[0.08] flex items-center justify-between gap-3"
           style={{ background: accent.softBg }}
         >
-          <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4" style={{ color: accent.primary }} />
-            <span className="font-jakarta font-bold text-xs uppercase tracking-[0.18em] text-white">
-              Cek Tanggal &amp; Booking
-            </span>
-          </div>
+          <span className="font-jakarta font-medium text-sm text-white">
+            Cek tanggal &amp; booking
+          </span>
           <button
             type="button"
             onClick={onClose}
             aria-label="Tutup form booking"
-            className="w-9 h-9 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-300 hover:text-white transition-colors"
+            className="w-8 h-8 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] flex items-center justify-center text-slate-300 hover:text-white transition-colors"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4" strokeWidth={1.5} />
           </button>
         </div>
 
@@ -207,10 +204,10 @@ export default function BioPublicBookingModal({
 
           <button
             type="submit"
-            className={`mt-1 w-full min-h-[46px] rounded-xl font-jakarta font-extrabold text-xs uppercase tracking-[0.14em] inline-flex items-center justify-center gap-2 transition-all ${accent.solidBtn}`}
+            className={`btn-futuristic mt-1 w-full h-11 rounded-lg font-jakarta font-medium text-sm inline-flex items-center justify-center gap-2 ${accent.solidBtn}`}
           >
-            <MessageCircle className="w-4 h-4" />
-            <span>Kirim Cek Jadwal ke WhatsApp</span>
+            <MessageCircle className="w-4 h-4" strokeWidth={1.5} />
+            <span>Kirim cek jadwal ke WhatsApp</span>
           </button>
         </form>
       </div>

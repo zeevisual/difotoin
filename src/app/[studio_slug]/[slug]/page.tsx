@@ -432,10 +432,10 @@ Terima kasih!`;
       <header className="sticky top-0 z-50 w-full glass-header">
         <div className="max-w-7xl mx-auto px-4 md:px-10 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee] shrink-0" />
+            <span className="w-2 h-2 rounded-full bg-cyan-400 shrink-0" />
             <Link
               href="/"
-              className="font-jakarta font-extrabold text-sm md:text-base text-white tracking-[0.22em] uppercase hover:text-cyan-400 transition-colors truncate"
+              className="font-jakarta font-semibold text-sm md:text-base text-white tracking-[0.12em] uppercase hover:text-cyan-400 transition-colors truncate"
             >
               {gallery.studio_name || 'ZEEVISUAL'}
             </Link>
@@ -478,7 +478,7 @@ Terima kasih!`;
             <button
               type="button"
               onClick={() => setIsSubmitModalOpen(true)}
-              className="inline-flex items-center gap-2 bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-jakarta font-bold text-xs uppercase tracking-[0.14em] px-4 py-2 transition-all shadow-[0_0_15px_rgba(34,211,238,0.25)]"
+              className="inline-flex items-center gap-2 bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-jakarta font-bold text-xs uppercase tracking-[0.14em] px-4 py-2 transition-colors"
             >
               <span>Kirim Pilihan</span>
               <Send className="w-3.5 h-3.5" />
@@ -510,11 +510,11 @@ Terima kasih!`;
                 </span>
               </div>
 
-              <h1 className="font-jakarta font-extrabold text-3xl md:text-4xl text-white uppercase tracking-[0.04em] leading-tight">
+              <h1 className="font-jakarta font-semibold text-3xl md:text-4xl text-white uppercase tracking-[0.04em] leading-tight">
                 {gallery.client_name}
               </h1>
 
-              <div className="w-16 h-0.5 bg-cyan-400 shadow-[0_0_8px_#22d3ee]" />
+              <div className="w-16 h-0.5 bg-cyan-400" />
 
               <p className="font-jakarta text-sm text-slate-300 leading-relaxed pt-1">
                 Silakan pilih{' '}
@@ -545,7 +545,7 @@ Terima kasih!`;
 
               <div className="w-full bg-white/10 h-1.5 overflow-hidden">
                 <div
-                  className="bg-cyan-400 h-full transition-all duration-300 shadow-[0_0_10px_#22d3ee]"
+                  className="bg-cyan-400 h-full transition-colors duration-300"
                   style={{ width: `${quotaPercentage}%` }}
                 />
               </div>
@@ -605,7 +605,7 @@ Terima kasih!`;
               <button
                 type="button"
                 onClick={() => setStatusFilter('all')}
-                className={`shrink-0 font-jakarta font-semibold text-xs px-3.5 py-1.5 border transition-all ${
+                className={`shrink-0 font-jakarta font-semibold text-xs px-3.5 py-1.5 border transition-colors ${
                   statusFilter === 'all'
                     ? 'bg-cyan-400 text-slate-950 border-cyan-400 font-bold'
                     : 'bg-white/5 text-slate-300 border-white/10 hover:border-white/30'
@@ -617,7 +617,7 @@ Terima kasih!`;
               <button
                 type="button"
                 onClick={() => setStatusFilter('selected')}
-                className={`shrink-0 font-jakarta font-semibold text-xs px-3.5 py-1.5 border transition-all inline-flex items-center gap-1.5 ${
+                className={`shrink-0 font-jakarta font-semibold text-xs px-3.5 py-1.5 border transition-colors inline-flex items-center gap-1.5 ${
                   statusFilter === 'selected'
                     ? 'bg-cyan-400 text-slate-950 border-cyan-400 font-bold'
                     : 'bg-white/5 text-slate-300 border-white/10 hover:border-white/30'
@@ -630,7 +630,7 @@ Terima kasih!`;
               <button
                 type="button"
                 onClick={() => setStatusFilter('unselected')}
-                className={`shrink-0 font-jakarta font-semibold text-xs px-3.5 py-1.5 border transition-all ${
+                className={`shrink-0 font-jakarta font-semibold text-xs px-3.5 py-1.5 border transition-colors ${
                   statusFilter === 'unselected'
                     ? 'bg-cyan-400 text-slate-950 border-cyan-400 font-bold'
                     : 'bg-white/5 text-slate-300 border-white/10 hover:border-white/30'
@@ -764,7 +764,7 @@ Terima kasih!`;
                       key={photo.id}
                       className={`break-inside-avoid flex flex-col rounded-none photo-card-surface hover:-translate-y-0.5 ${
                         isSelected
-                          ? 'ring-2 ring-cyan-400 border-cyan-400 shadow-[0_0_20px_rgba(34,211,238,0.18)]'
+                          ? 'ring-2 ring-cyan-400 border-cyan-400'
                           : ''
                       }`}
                     >
@@ -943,7 +943,7 @@ Terima kasih!`;
               <button
                 type="button"
                 onClick={() => setIsSubmitModalOpen(true)}
-                className="flex-1 sm:flex-none font-jakarta font-bold text-xs uppercase tracking-wider px-4 py-2 bg-cyan-400 text-slate-950 hover:bg-cyan-300 transition-all inline-flex items-center justify-center gap-1.5"
+                className="flex-1 sm:flex-none font-jakarta font-bold text-xs uppercase tracking-wider px-4 py-2 bg-cyan-400 text-slate-950 hover:bg-cyan-300 transition-colors inline-flex items-center justify-center gap-1.5"
               >
                 <Send className="w-3.5 h-3.5" />
                 <span>Kirim Pilihan</span>
@@ -1228,7 +1228,7 @@ Terima kasih!`;
                   type="button"
                   onClick={() => handleConfirmLockSelections(true)}
                   disabled={isLocking || selectedCount === 0}
-                  className="w-full sm:flex-1 py-3 px-5 bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-jakarta font-bold text-xs uppercase tracking-wider disabled:opacity-50 flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(34,211,238,0.25)]"
+                  className="w-full sm:flex-1 py-3 px-5 bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-jakarta font-bold text-xs uppercase tracking-wider disabled:opacity-50 flex items-center justify-center gap-2"
                 >
                   <Send className="w-4 h-4" />
                   <span>

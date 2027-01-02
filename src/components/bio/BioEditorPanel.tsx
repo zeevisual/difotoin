@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Check, Copy, ExternalLink, Loader2, Save, Sparkles } from 'lucide-react';
+import { Check, Copy, ExternalLink, Loader2, Save } from 'lucide-react';
 import { StudioBioProfile } from '@/types/studio-bio';
 import { createDefaultStudioBio, fetchStudioBio, saveStudioBio } from '@/services/studio-bio-service';
 import { StudioSubscription } from '@/types/difotoin';
@@ -118,18 +118,17 @@ export default function BioEditorPanel({ studio }: BioEditorPanelProps) {
   return (
     <div className="flex flex-col gap-5">
       {/* Top Share Bar */}
-      <div className="glass-panel border border-cyan-400/35 p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="glass-panel rounded-xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.22em] text-cyan-300">
-            <Sparkles className="w-3.5 h-3.5" />
-            HALAMAN BIO &amp; PORTOFOLIO PUBLIK (PASANG DI BIO INSTAGRAM)
+          <span className="font-mono text-xs text-cyan-300">
+            Halaman bio &amp; portofolio publik
           </span>
-          <div className="font-mono font-bold text-sm sm:text-base text-white break-all">
+          <div className="font-mono font-medium text-sm sm:text-base text-white break-all">
             {publicUrl}
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={async () => {
@@ -138,35 +137,35 @@ export default function BioEditorPanel({ studio }: BioEditorPanelProps) {
               if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
               copyTimerRef.current = setTimeout(() => setCopiedLink(false), 2000);
             }}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 font-jakarta font-bold text-xs"
+            className="btn-futuristic inline-flex items-center gap-1.5 h-10 px-4 rounded-lg bg-white/[0.08] hover:bg-white/[0.14] text-white border border-white/10 font-jakarta font-medium text-xs"
           >
-            {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-300" /> : <Copy className="w-3.5 h-3.5" />}
-            <span>{copiedLink ? 'Tersalin!' : 'Salin Link Bio'}</span>
+            {copiedLink ? <Check className="w-4 h-4 text-emerald-400" strokeWidth={1.5} /> : <Copy className="w-4 h-4 text-slate-400" strokeWidth={1.5} />}
+            <span>{copiedLink ? 'Tersalin' : 'Salin link'}</span>
           </button>
 
           <Link
             href={`/${studio.studio_slug}/link`}
             target="_blank"
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-cyan-400/20 text-cyan-200 border border-cyan-400/35 font-jakarta font-bold text-xs"
+            className="btn-futuristic inline-flex items-center gap-1.5 h-10 px-4 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-slate-200 border border-white/10 font-jakarta font-medium text-xs"
           >
-            <span>Lihat Halaman</span>
-            <ExternalLink className="w-3.5 h-3.5" />
+            <span>Lihat halaman</span>
+            <ExternalLink className="w-4 h-4 text-slate-400" strokeWidth={1.5} />
           </Link>
 
           <button
             type="button"
             disabled={isSaving}
             onClick={handleSave}
-            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-jakarta font-extrabold text-xs uppercase tracking-wider shadow-[0_0_20px_rgba(34,211,238,0.28)] disabled:opacity-60"
+            className="btn-futuristic inline-flex items-center gap-1.5 h-10 px-5 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-jakarta font-medium text-xs disabled:opacity-60"
           >
-            {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-            <span>{isSaving ? 'Menyimpan...' : 'Simpan & Publish'}</span>
+            {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" strokeWidth={1.5} />}
+            <span>{isSaving ? 'Menyimpan...' : 'Simpan & publish'}</span>
           </button>
         </div>
       </div>
 
       {notice && (
-        <div className="px-4 py-3 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-200 font-jakarta text-xs font-semibold">
+        <div className="px-4 py-3 rounded-lg bg-emerald-500/10 border border-emerald-400/30 text-emerald-300 font-jakarta text-xs font-medium">
           {notice}
         </div>
       )}
@@ -175,20 +174,20 @@ export default function BioEditorPanel({ studio }: BioEditorPanelProps) {
       <div className="flex flex-wrap gap-2">
         {(
           [
-            { id: 'profile', label: '1. Profil & Tema' },
-            { id: 'portfolio', label: `2. Upload Karya (${profile.portfolio.length})` },
-            { id: 'packages', label: `3. Paket Harga (${profile.packages.length})` },
-            { id: 'links', label: '4. Link, Stat & Testimoni' },
+            { id: 'profile', label: '1. Profil & tema' },
+            { id: 'portfolio', label: `2. Upload karya (${profile.portfolio.length})` },
+            { id: 'packages', label: `3. Paket harga (${profile.packages.length})` },
+            { id: 'links', label: '4. Link, stat & testimoni' },
           ] as Array<{ id: EditorSubTab; label: string }>
         ).map((tab) => (
           <button
             key={tab.id}
             type="button"
             onClick={() => setSubTab(tab.id)}
-            className={`px-4 py-2 rounded-xl font-jakarta font-bold text-xs border transition-all ${
+            className={`h-9 px-4 rounded-lg font-jakarta font-medium text-xs border transition-colors tabular-nums ${
               subTab === tab.id
                 ? 'bg-cyan-400 text-slate-950 border-cyan-400'
-                : 'bg-white/[0.04] text-slate-300 border-white/10 hover:bg-white/10'
+                : 'bg-white/[0.04] text-slate-300 border-white/10 hover:bg-white/[0.08]'
             }`}
           >
             {tab.label}
@@ -196,7 +195,7 @@ export default function BioEditorPanel({ studio }: BioEditorPanelProps) {
         ))}
       </div>
 
-      <div className="glass-panel border border-white/10 p-5 sm:p-6">
+      <div className="glass-panel rounded-xl p-5 sm:p-6">
         {subTab === 'profile' && (
           <BioProfileForm
             profile={profile}

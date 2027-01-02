@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Sparkles, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { BioPackageItem } from '@/types/studio-bio';
 
 interface BioPackageCardEditorProps {
@@ -29,7 +29,6 @@ export default function BioPackageCardEditor({
             onChange={(e) => onUpdate(pkg.id, { isPopular: e.target.checked })}
             className="accent-cyan-400"
           />
-          <Sparkles className="w-3 h-3" />
           <span>Favorit</span>
         </label>
         <button

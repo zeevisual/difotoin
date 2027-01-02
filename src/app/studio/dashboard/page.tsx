@@ -21,7 +21,6 @@ import {
   QrCode,
   RefreshCw,
   ShieldCheck,
-  Sparkles,
   Trash2,
   Users,
 } from 'lucide-react';
@@ -824,7 +823,7 @@ Sekarang kamu bisa langsung paste link folder Google Drive klien dan bagikan hal
               <button
                 type="submit"
                 disabled={isLoggingIn}
-                className="w-full bg-cyan-400 hover:bg-cyan-300 text-slate-950 py-3.5 px-5 rounded-xl font-jakarta font-bold text-xs uppercase tracking-[0.18em] shadow-[0_0_24px_rgba(34,211,238,0.35)] transition-all flex items-center justify-center gap-2"
+                className="w-full bg-cyan-400 hover:bg-cyan-300 text-slate-950 py-3.5 px-5 rounded-xl font-jakarta font-bold text-xs uppercase tracking-[0.18em] transition-colors flex items-center justify-center gap-2"
               >
                 <ShieldCheck className="w-4 h-4" />
                 <span>
@@ -839,7 +838,7 @@ Sekarang kamu bisa langsung paste link folder Google Drive klien dan bagikan hal
                 <div className="p-4 rounded-xl bg-cyan-400/[0.07] border border-cyan-400/30 flex flex-col gap-2.5 text-left">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-jakarta font-bold text-xs text-cyan-300 flex items-center gap-1.5">
-                      <Sparkles className="w-3.5 h-3.5" />
+                      
                       <span>Fotografer Lain? Coba Mode Demo Gratis</span>
                     </span>
                     <span className="px-2 py-0.5 rounded bg-amber-400/20 text-amber-300 font-mono text-[10px] font-bold uppercase">
@@ -857,7 +856,7 @@ Sekarang kamu bisa langsung paste link folder Google Drive klien dan bagikan hal
                   <Link
                     href="/studio/demo"
                     data-cursor="DEMO"
-                    className="btn-futuristic w-full py-2.5 px-4 rounded-xl bg-white/10 hover:bg-cyan-400 hover:text-slate-950 text-white border border-cyan-400/40 font-jakarta font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2"
+                    className="btn-futuristic w-full py-2.5 px-4 rounded-xl bg-white/10 hover:bg-cyan-400 hover:text-slate-950 text-white border border-cyan-400/40 font-jakarta font-bold text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-2"
                   >
                     <FolderOpen className="w-3.5 h-3.5" />
                     <span>Coba Demo Pakai Google Drive Sendiri →</span>
@@ -891,7 +890,7 @@ Sekarang kamu bisa langsung paste link folder Google Drive klien dan bagikan hal
                   type="button"
                   onClick={() => setQrisSignupOpen(true)}
                   data-cursor="QRIS"
-                  className="btn-futuristic w-full py-2.5 px-4 rounded-xl bg-cyan-400/15 hover:bg-cyan-400 hover:text-slate-950 text-cyan-200 border border-cyan-400/40 font-jakarta font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2"
+                  className="btn-futuristic w-full py-2.5 px-4 rounded-xl bg-cyan-400/15 hover:bg-cyan-400 hover:text-slate-950 text-cyan-200 border border-cyan-400/40 font-jakarta font-bold text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-2"
                 >
                   <QrCode className="w-4 h-4 shrink-0" />
                   <span>Belum Punya Akun? Daftar &amp; Bayar QRIS Otomatis →</span>
@@ -941,7 +940,7 @@ Sekarang kamu bisa langsung paste link folder Google Drive klien dan bagikan hal
                 /{loggedStudio?.studio_slug || studioSlug}
               </span>
               {loggedStudio?.is_super_admin ? (
-                <span className="hidden md:inline-flex items-center gap-1.5 bg-amber-400/15 text-amber-300 font-jakarta font-bold text-[11px] px-3 py-0.5 rounded-full border border-amber-400/40 shadow-[0_0_14px_rgba(251,191,36,0.2)]">
+                <span className="hidden md:inline-flex items-center gap-1.5 bg-amber-400/15 text-amber-300 font-jakarta font-bold text-[11px] px-3 py-0.5 rounded-full border border-amber-400/40">
                   <Crown className="w-3.5 h-3.5 text-amber-300" />
                   SUPER ADMIN (OWNER ZEEVISUAL)
                 </span>
@@ -957,9 +956,9 @@ Sekarang kamu bisa langsung paste link folder Google Drive klien dan bagikan hal
               <button
                 type="button"
                 onClick={() => setActiveTab('galleries')}
-                className={`font-jakarta font-bold text-xs uppercase tracking-wider px-3.5 py-1.5 rounded-lg border transition-all ${
+                className={`font-jakarta font-bold text-xs uppercase tracking-wider px-3.5 py-1.5 rounded-lg border transition-colors ${
                   activeTab === 'galleries'
-                    ? 'bg-cyan-400 text-slate-950 border-cyan-400 shadow-[0_0_15px_rgba(34,211,238,0.3)]'
+                    ? 'bg-cyan-400 text-slate-950 border-cyan-400'
                     : 'text-slate-300 border-transparent hover:bg-white/5 hover:text-white'
                 }`}
               >
@@ -969,13 +968,13 @@ Sekarang kamu bisa langsung paste link folder Google Drive klien dan bagikan hal
               <button
                 type="button"
                 onClick={() => setActiveTab('bio')}
-                className={`inline-flex items-center gap-1.5 font-jakarta font-bold text-xs uppercase tracking-wider px-3.5 py-1.5 rounded-lg border transition-all ${
+                className={`inline-flex items-center gap-1.5 font-jakarta font-bold text-xs uppercase tracking-wider px-3.5 py-1.5 rounded-lg border transition-colors ${
                   activeTab === 'bio'
-                    ? 'bg-cyan-400 text-slate-950 border-cyan-400 shadow-[0_0_15px_rgba(34,211,238,0.3)]'
+                    ? 'bg-cyan-400 text-slate-950 border-cyan-400'
                     : 'text-slate-300 border-transparent hover:bg-white/5 hover:text-white'
                 }`}
               >
-                <Sparkles className="w-3.5 h-3.5" />
+                
                 <span>Bio &amp; Portofolio</span>
               </button>
 
@@ -983,9 +982,9 @@ Sekarang kamu bisa langsung paste link folder Google Drive klien dan bagikan hal
                 <button
                   type="button"
                   onClick={() => setActiveTab('subscriptions')}
-                  className={`inline-flex items-center gap-1.5 font-jakarta font-bold text-xs uppercase tracking-wider px-3.5 py-1.5 rounded-lg border transition-all ${
+                  className={`inline-flex items-center gap-1.5 font-jakarta font-bold text-xs uppercase tracking-wider px-3.5 py-1.5 rounded-lg border transition-colors ${
                     activeTab === 'subscriptions'
-                      ? 'bg-cyan-400 text-slate-950 border-cyan-400 shadow-[0_0_15px_rgba(34,211,238,0.3)]'
+                      ? 'bg-cyan-400 text-slate-950 border-cyan-400'
                       : 'text-slate-300 border-transparent hover:bg-white/5 hover:text-white'
                   }`}
                 >
@@ -1016,7 +1015,7 @@ Sekarang kamu bisa langsung paste link folder Google Drive klien dan bagikan hal
                 type="button"
                 onClick={handleLogout}
                 title="Keluar dari Dashboard Studio"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-rose-500/20 hover:border-rose-500/40 text-slate-200 hover:text-rose-200 border border-white/10 font-jakarta font-bold text-xs transition-all"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-rose-500/20 hover:border-rose-500/40 text-slate-200 hover:text-rose-200 border border-white/10 font-jakarta font-bold text-xs transition-colors"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Keluar</span>
@@ -1035,15 +1034,15 @@ Sekarang kamu bisa langsung paste link folder Google Drive klien dan bagikan hal
           <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 relative z-10">
             <div className="flex flex-col gap-1.5 max-w-2xl">
               {loggedStudio?.is_super_admin ? (
-                <div className="inline-flex items-center gap-2 text-amber-300 font-jakarta font-bold text-xs uppercase tracking-[0.2em]">
+                <div className="inline-flex items-center gap-2 text-amber-300 font-jakarta font-bold text-xs uppercase tracking-[0.1em]">
                   <Crown className="w-3.5 h-3.5 text-amber-300" />
                   <span>
                     SUPER ADMIN COMMAND CENTER • ZEEVISUAL (PLATFORM OWNER)
                   </span>
                 </div>
               ) : (
-                <div className="inline-flex items-center gap-2 text-cyan-400 font-jakarta font-bold text-xs uppercase tracking-[0.2em]">
-                  <Sparkles className="w-3.5 h-3.5" />
+                <div className="inline-flex items-center gap-2 text-cyan-400 font-jakarta font-bold text-xs uppercase tracking-[0.1em]">
+                  
                   <span>
                     STUDIO ADMIN WORKSPACE •{' '}
                     {loggedStudio?.studio_name.toUpperCase()} (
@@ -1127,9 +1126,9 @@ Sekarang kamu bisa langsung paste link folder Google Drive klien dan bagikan hal
             <button
               type="button"
               onClick={() => setActiveTab('galleries')}
-              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl font-jakarta font-bold text-xs border transition-all ${
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl font-jakarta font-bold text-xs border transition-colors ${
                 activeTab === 'galleries'
-                  ? 'bg-cyan-400 text-slate-950 border-cyan-400 shadow-[0_0_20px_rgba(34,211,238,0.3)]'
+                  ? 'bg-cyan-400 text-slate-950 border-cyan-400'
                   : 'bg-white/[0.04] text-slate-300 border-white/10 hover:bg-white/10 hover:text-white'
               }`}
             >
@@ -1139,22 +1138,22 @@ Sekarang kamu bisa langsung paste link folder Google Drive klien dan bagikan hal
             <button
               type="button"
               onClick={() => setActiveTab('bio')}
-              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl font-jakarta font-bold text-xs border transition-all ${
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl font-jakarta font-bold text-xs border transition-colors ${
                 activeTab === 'bio'
-                  ? 'bg-cyan-400 text-slate-950 border-cyan-400 shadow-[0_0_20px_rgba(34,211,238,0.3)]'
+                  ? 'bg-cyan-400 text-slate-950 border-cyan-400'
                   : 'bg-white/[0.04] text-slate-300 border-white/10 hover:bg-white/10 hover:text-white'
               }`}
             >
-              <Sparkles className="w-4 h-4" />
+              
               <span>Bio &amp; Portofolio (/link)</span>
             </button>
             {loggedStudio?.is_super_admin && (
               <button
                 type="button"
                 onClick={() => setActiveTab('subscriptions')}
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl font-jakarta font-bold text-xs border transition-all ${
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl font-jakarta font-bold text-xs border transition-colors ${
                   activeTab === 'subscriptions'
-                    ? 'bg-cyan-400 text-slate-950 border-cyan-400 shadow-[0_0_20px_rgba(34,211,238,0.3)]'
+                    ? 'bg-cyan-400 text-slate-950 border-cyan-400'
                     : 'bg-white/[0.04] text-slate-300 border-white/10 hover:bg-white/10 hover:text-white'
                 }`}
               >
@@ -1323,7 +1322,7 @@ Sekarang kamu bisa langsung paste link folder Google Drive klien dan bagikan hal
 
                 <button
                   type="submit"
-                  className="mt-1 w-full bg-cyan-400 hover:bg-cyan-300 text-slate-950 py-3 px-5 rounded-xl font-jakarta font-bold text-xs uppercase tracking-[0.18em] shadow-[0_0_24px_rgba(34,211,238,0.3)] transition-all flex items-center justify-center gap-2"
+                  className="mt-1 w-full bg-cyan-400 hover:bg-cyan-300 text-slate-950 py-3 px-5 rounded-xl font-jakarta font-bold text-xs uppercase tracking-[0.18em] transition-colors flex items-center justify-center gap-2"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Aktifkan Lisensi Member</span>
@@ -1718,7 +1717,7 @@ Sekarang kamu bisa langsung paste link folder Google Drive klien dan bagikan hal
                         type="button"
                         onClick={handleTestDriveFolder}
                         disabled={isTestingDrive}
-                        className="shrink-0 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-cyan-400 hover:text-slate-950 text-slate-200 border border-white/15 font-jakarta font-bold text-xs transition-all"
+                        className="shrink-0 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-cyan-400 hover:text-slate-950 text-slate-200 border border-white/15 font-jakarta font-bold text-xs transition-colors"
                       >
                         {isTestingDrive ? 'Memuat...' : 'Cek Isi Folder'}
                       </button>
@@ -1784,9 +1783,9 @@ Sekarang kamu bisa langsung paste link folder Google Drive klien dan bagikan hal
                           key={preset}
                           type="button"
                           onClick={() => setSelectionQuota(preset)}
-                          className={`py-2 rounded-xl font-jakarta font-bold text-xs border transition-all ${
+                          className={`py-2 rounded-xl font-jakarta font-bold text-xs border transition-colors ${
                             selectionQuota === preset
-                              ? 'bg-cyan-400 text-slate-950 border-cyan-400 shadow-[0_0_15px_rgba(34,211,238,0.25)]'
+                              ? 'bg-cyan-400 text-slate-950 border-cyan-400'
                               : 'bg-white/[0.03] text-slate-300 border-white/10 hover:bg-white/10 hover:text-white'
                           }`}
                         >
@@ -1956,7 +1955,7 @@ Sekarang kamu bisa langsung paste link folder Google Drive klien dan bagikan hal
                   <button
                     type="submit"
                     disabled={isPublishing}
-                    className="mt-1 w-full bg-cyan-400 hover:bg-cyan-300 text-slate-950 py-3.5 px-6 rounded-xl font-jakarta font-bold text-xs md:text-sm uppercase tracking-[0.18em] shadow-[0_0_24px_rgba(34,211,238,0.35)] transition-all flex items-center justify-center gap-2"
+                    className="mt-1 w-full bg-cyan-400 hover:bg-cyan-300 text-slate-950 py-3.5 px-6 rounded-xl font-jakarta font-bold text-xs md:text-sm uppercase tracking-[0.18em] transition-colors flex items-center justify-center gap-2"
                   >
                     <Bolt className="w-4 h-4 fill-slate-950" />
                     <span>
@@ -2036,7 +2035,7 @@ Sekarang kamu bisa langsung paste link folder Google Drive klien dan bagikan hal
                       <button
                         type="button"
                         onClick={handleCopyWa}
-                        className="w-full sm:flex-1 bg-cyan-400 hover:bg-cyan-300 text-slate-950 py-2.5 px-4 rounded-xl font-jakarta font-bold text-xs uppercase tracking-wider shadow-[0_0_20px_rgba(34,211,238,0.25)] transition-all flex items-center justify-center gap-2"
+                        className="w-full sm:flex-1 bg-cyan-400 hover:bg-cyan-300 text-slate-950 py-2.5 px-4 rounded-xl font-jakarta font-bold text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-2"
                       >
                         {copiedWa ? (
                           <>
@@ -2055,7 +2054,7 @@ Sekarang kamu bisa langsung paste link folder Google Drive klien dan bagikan hal
                         href={`https://wa.me/?text=${encodeURIComponent(whatsappMessage)}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="w-full sm:w-auto bg-white/5 hover:bg-white/10 text-white py-2.5 px-4 rounded-xl border border-white/15 font-jakarta font-bold text-xs transition-all flex items-center justify-center gap-1.5"
+                        className="w-full sm:w-auto bg-white/5 hover:bg-white/10 text-white py-2.5 px-4 rounded-xl border border-white/15 font-jakarta font-bold text-xs transition-colors flex items-center justify-center gap-1.5"
                       >
                         <ExternalLink className="w-3.5 h-3.5 text-cyan-400" />
                         <span>Kirim WA</span>
@@ -2150,7 +2149,7 @@ Sekarang kamu bisa langsung paste link folder Google Drive klien dan bagikan hal
                       <button
                         type="button"
                         onClick={handleCopyLightroom}
-                        className="w-full sm:flex-1 bg-cyan-400 hover:bg-cyan-300 text-slate-950 py-2.5 px-4 rounded-xl font-jakarta font-bold text-xs uppercase tracking-wider shadow-[0_0_20px_rgba(34,211,238,0.25)] transition-all flex items-center justify-center gap-2"
+                        className="w-full sm:flex-1 bg-cyan-400 hover:bg-cyan-300 text-slate-950 py-2.5 px-4 rounded-xl font-jakarta font-bold text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-2"
                       >
                         {copiedLr ? (
                           <>
@@ -2168,7 +2167,7 @@ Sekarang kamu bisa langsung paste link folder Google Drive klien dan bagikan hal
                       <button
                         type="button"
                         onClick={handleDownloadLightroomTxt}
-                        className="w-full sm:w-auto bg-white/5 hover:bg-white/10 text-white py-2.5 px-4 rounded-xl border border-white/15 font-jakarta font-bold text-xs transition-all flex items-center justify-center gap-1.5"
+                        className="w-full sm:w-auto bg-white/5 hover:bg-white/10 text-white py-2.5 px-4 rounded-xl border border-white/15 font-jakarta font-bold text-xs transition-colors flex items-center justify-center gap-1.5"
                       >
                         <Download className="w-3.5 h-3.5 text-cyan-400" />
                         <span>.TXT</span>

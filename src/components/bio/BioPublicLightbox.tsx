@@ -99,9 +99,9 @@ export default function BioPublicLightbox({
           type="button"
           onClick={onClose}
           aria-label="Tutup lightbox"
-          className="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-white transition-colors shrink-0"
+          className="w-10 h-10 rounded-lg bg-white/[0.08] hover:bg-white/[0.16] border border-white/10 flex items-center justify-center text-white transition-colors shrink-0"
         >
-          <X className="w-5 h-5" />
+          <X className="w-5 h-5" strokeWidth={1.5} />
         </button>
       </div>
 
@@ -117,9 +117,9 @@ export default function BioPublicLightbox({
               onChangeIndex((activeIndex - 1 + items.length) % items.length)
             }
             aria-label="Foto sebelumnya"
-            className="absolute left-0 sm:left-2 z-20 w-11 h-11 rounded-full bg-black/60 hover:bg-black/85 border border-white/20 flex items-center justify-center text-white transition-all"
+            className="absolute left-0 sm:left-2 z-20 w-10 h-10 rounded-lg bg-black/65 hover:bg-black/85 border border-white/15 flex items-center justify-center text-white transition-colors"
           >
-            <ChevronLeft className="w-5 h-5" />
+            <ChevronLeft className="w-5 h-5" strokeWidth={1.5} />
           </button>
         )}
 
@@ -150,9 +150,9 @@ export default function BioPublicLightbox({
             type="button"
             onClick={() => onChangeIndex((activeIndex + 1) % items.length)}
             aria-label="Foto berikutnya"
-            className="absolute right-0 sm:right-2 z-20 w-11 h-11 rounded-full bg-black/60 hover:bg-black/85 border border-white/20 flex items-center justify-center text-white transition-all"
+            className="absolute right-0 sm:right-2 z-20 w-10 h-10 rounded-lg bg-black/65 hover:bg-black/85 border border-white/15 flex items-center justify-center text-white transition-colors"
           >
-            <ChevronRight className="w-5 h-5" />
+            <ChevronRight className="w-5 h-5" strokeWidth={1.5} />
           </button>
         )}
       </div>
@@ -169,9 +169,9 @@ export default function BioPublicLightbox({
               type="button"
               onClick={() => onChangeIndex(idx)}
               aria-label={`Pilih karya ${idx + 1}`}
-              className={`w-10 h-12 shrink-0 overflow-hidden border transition-all ${
+              className={`w-10 h-12 shrink-0 overflow-hidden rounded-[4px] border transition-opacity ${
                 idx === activeIndex
-                  ? 'opacity-100 scale-105'
+                  ? 'opacity-100'
                   : 'border-white/15 opacity-45 hover:opacity-80'
               }`}
               style={
@@ -193,10 +193,10 @@ export default function BioPublicLightbox({
             onClose();
             onBookClick();
           }}
-          className={`shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-full font-jakarta font-bold text-xs ${accent.solidBtn}`}
+          className={`btn-futuristic shrink-0 inline-flex items-center gap-2 h-10 px-4 rounded-lg font-jakarta font-medium text-xs ${accent.solidBtn}`}
         >
-          <MessageCircle className="w-3.5 h-3.5" />
-          <span>Booking Sesi Serupa</span>
+          <MessageCircle className="w-4 h-4" strokeWidth={1.5} />
+          <span>Booking sesi serupa</span>
         </button>
       </div>
     </div>

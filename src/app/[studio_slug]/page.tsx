@@ -23,7 +23,6 @@ import {
   PlayCircle,
   Plus,
   Share2,
-  Sparkles,
   Users,
   X,
 } from 'lucide-react';
@@ -394,10 +393,10 @@ function DigitalAlbumContent({ slug }: { slug: string }) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center px-4 text-center select-none">
         <div className="relative w-24 h-24 flex items-center justify-center mb-6">
-          <span className="absolute inset-0 rounded-full border border-cyan-400/30 animate-ping" />
+          <span className="absolute inset-0 rounded-full border border-cyan-400/30" />
           <span className="absolute inset-1 rounded-full border border-dashed border-cyan-300/60 animate-spin-slow" />
-          <span className="absolute inset-4 rounded-full border border-sky-400/40 animate-pulse" />
-          <Sparkles className="w-6 h-6 text-cyan-300 animate-pulse" />
+          <span className="absolute inset-4 rounded-full border border-white/15" />
+          <Camera className="w-6 h-6 text-cyan-400" strokeWidth={1.5} />
         </div>
         <div className="font-mono text-xs uppercase tracking-[0.32em] text-cyan-300">
           SYNCHRONIZING DIGITAL ARCHIVE
@@ -601,10 +600,10 @@ function DigitalAlbumContent({ slug }: { slug: string }) {
       <header className="sticky top-0 z-50 w-full glass-header">
         <div className="max-w-7xl mx-auto px-4 md:px-10 h-14 md:h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee] shrink-0" />
+            <span className="w-2 h-2 rounded-full bg-cyan-400 shrink-0" />
             <Link
               href="/"
-              className="font-jakarta font-extrabold text-xs sm:text-sm md:text-base text-white tracking-[0.22em] uppercase hover:text-cyan-400 transition-colors truncate"
+              className="font-jakarta font-semibold text-xs sm:text-sm md:text-base text-white tracking-[0.12em] uppercase hover:text-cyan-400 transition-colors truncate"
             >
               {gallery.studio_name || 'ZEEVISUAL'}
             </Link>
@@ -615,7 +614,7 @@ function DigitalAlbumContent({ slug }: { slug: string }) {
             )}
           </div>
 
-          <nav className="hidden md:flex items-center gap-7 text-[11px] font-jakarta font-semibold uppercase tracking-[0.2em] text-slate-400">
+          <nav className="hidden md:flex items-center gap-7 text-[11px] font-jakarta font-semibold uppercase tracking-[0.1em] text-slate-400">
             <a
               href="#hero-album"
               className="text-white border-b-2 border-cyan-400 pb-1"
@@ -712,7 +711,7 @@ function DigitalAlbumContent({ slug }: { slug: string }) {
           <div className="max-w-7xl mx-auto flex flex-col gap-3">
             <div className="flex flex-wrap items-center justify-between gap-2.5">
               <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee]" />
+                <span className="w-2 h-2 rounded-full bg-cyan-400" />
                 <span className="font-jakarta font-bold text-[11px] sm:text-xs uppercase tracking-[0.18em] text-cyan-300">
                   Mode Pemilik Album
                 </span>
@@ -729,7 +728,7 @@ function DigitalAlbumContent({ slug }: { slug: string }) {
                       activeOwnerTool === 'visibility' ? 'none' : 'visibility'
                     )
                   }
-                  className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 font-jakarta font-semibold text-[11px] sm:text-xs border transition-all ${
+                  className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 font-jakarta font-semibold text-[11px] sm:text-xs border transition-colors ${
                     activeOwnerTool === 'visibility'
                       ? 'bg-cyan-400 text-slate-950 border-cyan-400 font-bold'
                       : 'bg-cyan-400/15 text-cyan-200 border-cyan-400/40 hover:bg-cyan-400/25'
@@ -748,7 +747,7 @@ function DigitalAlbumContent({ slug }: { slug: string }) {
                       activeOwnerTool === 'cover' ? 'none' : 'cover'
                     )
                   }
-                  className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 font-jakarta font-semibold text-[11px] sm:text-xs border transition-all ${
+                  className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 font-jakarta font-semibold text-[11px] sm:text-xs border transition-colors ${
                     activeOwnerTool === 'cover'
                       ? 'bg-cyan-400 text-slate-950 border-cyan-400'
                       : 'bg-white/5 text-slate-200 border-white/10 hover:bg-white/10'
@@ -765,7 +764,7 @@ function DigitalAlbumContent({ slug }: { slug: string }) {
                       activeOwnerTool === 'pin' ? 'none' : 'pin'
                     )
                   }
-                  className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 font-jakarta font-semibold text-[11px] sm:text-xs border transition-all ${
+                  className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 font-jakarta font-semibold text-[11px] sm:text-xs border transition-colors ${
                     activeOwnerTool === 'pin'
                       ? 'bg-cyan-400 text-slate-950 border-cyan-400'
                       : 'bg-white/5 text-slate-200 border-white/10 hover:bg-white/10'
@@ -784,7 +783,7 @@ function DigitalAlbumContent({ slug }: { slug: string }) {
                       activeOwnerTool === 'share' ? 'none' : 'share'
                     )
                   }
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-cyan-400 text-slate-950 font-jakarta font-bold text-[11px] sm:text-xs hover:bg-cyan-300 transition-all"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-cyan-400 text-slate-950 font-jakarta font-bold text-[11px] sm:text-xs hover:bg-cyan-300 transition-colors"
                 >
                   <Share2 className="w-3.5 h-3.5" />
                   <span>Bagikan Link Tamu</span>
@@ -915,7 +914,7 @@ function DigitalAlbumContent({ slug }: { slug: string }) {
                             type="button"
                             disabled={isSavingOwnerSetting}
                             onClick={() => handleSetCoverPhoto(p.id)}
-                            className={`relative shrink-0 w-20 h-20 overflow-hidden border-2 transition-all ${
+                            className={`relative shrink-0 w-20 h-20 overflow-hidden border-2 transition-colors ${
                               isCurrentCover
                                 ? 'border-cyan-400'
                                 : 'border-transparent opacity-65 hover:opacity-100'
@@ -1007,7 +1006,7 @@ function DigitalAlbumContent({ slug }: { slug: string }) {
                             onClick={handleUseProofingSelectionsForGuest}
                             className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-cyan-400/20 hover:bg-cyan-400 hover:text-slate-950 text-cyan-200 border border-cyan-400/50 font-jakarta font-bold text-xs transition-colors"
                           >
-                            <Sparkles className="w-3.5 h-3.5" />
+                            
                             <span>
                               Pakai Pilihan Edit ({matchingProofingIds.length} Foto)
                             </span>
@@ -1145,7 +1144,7 @@ function DigitalAlbumContent({ slug }: { slug: string }) {
 
               <button
                 type="submit"
-                className="w-full py-3 px-6 bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-jakarta font-bold text-xs uppercase tracking-[0.2em] btn-futuristic"
+                className="w-full py-3 px-6 bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-jakarta font-bold text-xs uppercase tracking-[0.1em] btn-futuristic"
               >
                 Buka Album
               </button>
@@ -1313,7 +1312,7 @@ function DigitalAlbumContent({ slug }: { slug: string }) {
                   {gallery.session_type.toUpperCase()}
                 </span>
 
-                <h1 className="font-jakarta font-extrabold text-2xl sm:text-4xl md:text-6xl text-white uppercase tracking-[0.06em] leading-tight sm:leading-none">
+                <h1 className="font-jakarta font-semibold text-2xl sm:text-4xl md:text-6xl text-white uppercase tracking-[0.06em] leading-tight sm:leading-none">
                   {gallery.client_name}
                 </h1>
 
@@ -1323,7 +1322,7 @@ function DigitalAlbumContent({ slug }: { slug: string }) {
                     : `${gallery.session_date} • ${guestVisiblePhotos.length} SELECTED FRAMES`}
                 </p>
 
-                <div className="w-16 sm:w-24 h-1 bg-cyan-400 shadow-[0_0_12px_#22d3ee] mt-0.5" />
+                <div className="w-16 sm:w-24 h-1 bg-cyan-400 mt-0.5" />
               </div>
 
               <div className="flex flex-wrap items-center gap-2 sm:gap-3">
@@ -1331,7 +1330,7 @@ function DigitalAlbumContent({ slug }: { slug: string }) {
                   <button
                     type="button"
                     onClick={() => setLightboxPhotoId(lightboxPhotos[0].id)}
-                    className="btn-futuristic inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 sm:py-3 bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-jakarta font-bold text-[11px] sm:text-xs uppercase tracking-[0.16em] shadow-[0_0_20px_rgba(34,211,238,0.25)]"
+                    className="btn-futuristic inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 sm:py-3 bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-jakarta font-bold text-[11px] sm:text-xs uppercase tracking-[0.16em]"
                   >
                     <PlayCircle className="w-4 h-4" />
                     <span>Buka Layar Penuh</span>
@@ -1393,9 +1392,9 @@ function DigitalAlbumContent({ slug }: { slug: string }) {
                     <button
                       type="button"
                       onClick={() => setIsAutoPlaying((p) => !p)}
-                      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-wider border transition-all ${
+                      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-wider border transition-colors ${
                         isAutoPlaying
-                          ? 'bg-cyan-400/20 text-cyan-300 border-cyan-400/50 shadow-[0_0_12px_rgba(34,211,238,0.25)]'
+                          ? 'bg-cyan-400/20 text-cyan-300 border-cyan-400/50'
                           : 'bg-white/5 text-slate-400 border-white/10 hover:text-white'
                       }`}
                     >
@@ -1423,7 +1422,7 @@ function DigitalAlbumContent({ slug }: { slug: string }) {
                   <button
                     type="button"
                     onClick={handlePrevCarousel}
-                    className="w-9 h-9 sm:w-11 sm:h-11 glass-panel hover:border-cyan-400 hover:bg-cyan-400/15 text-white flex items-center justify-center shrink-0 transition-all active:scale-90 z-30"
+                    className="w-9 h-9 sm:w-11 sm:h-11 glass-panel hover:border-cyan-400 hover:bg-cyan-400/15 text-white flex items-center justify-center shrink-0 transition-colors active:scale-90 z-30"
                     aria-label="Sebelumnya"
                   >
                     <ChevronLeft className="w-5 h-5" />
@@ -1546,7 +1545,7 @@ function DigitalAlbumContent({ slug }: { slug: string }) {
                   <button
                     type="button"
                     onClick={handleNextCarousel}
-                    className="w-9 h-9 sm:w-11 sm:h-11 glass-panel hover:border-cyan-400 hover:bg-cyan-400/15 text-white flex items-center justify-center shrink-0 transition-all active:scale-90 z-30"
+                    className="w-9 h-9 sm:w-11 sm:h-11 glass-panel hover:border-cyan-400 hover:bg-cyan-400/15 text-white flex items-center justify-center shrink-0 transition-colors active:scale-90 z-30"
                     aria-label="Berikutnya"
                   >
                     <ChevronRight className="w-5 h-5" />
@@ -1567,9 +1566,9 @@ function DigitalAlbumContent({ slug }: { slug: string }) {
                           setFeaturedCenterIdx(dotIdx);
                         }}
                         aria-label={`Foto ${dotIdx + 1}`}
-                        className={`h-1.5 transition-all duration-500 ${
+                        className={`h-1.5 transition-colors duration-500 ${
                           isActive
-                            ? 'w-7 bg-cyan-400 shadow-[0_0_10px_#22d3ee]'
+                            ? 'w-7 bg-cyan-400'
                             : 'w-1.5 bg-white/20 hover:bg-white/45'
                         }`}
                       />
@@ -1654,7 +1653,7 @@ function DigitalAlbumContent({ slug }: { slug: string }) {
                         onClick={handleUseProofingSelectionsForGuest}
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-cyan-400/15 hover:bg-cyan-400 hover:text-slate-950 text-cyan-300 border border-cyan-400/40 font-jakarta font-bold text-xs transition-colors"
                       >
-                        <Sparkles className="w-3.5 h-3.5" />
+                        
                         <span>Pakai Pilihan Edit ({matchingProofingIds.length})</span>
                       </button>
                     )}
@@ -1670,7 +1669,7 @@ function DigitalAlbumContent({ slug }: { slug: string }) {
               {!isOwnerMode && guestVisiblePhotos.length === 0 ? (
                 <div className="glass-panel p-8 sm:p-12 text-center flex flex-col items-center justify-center gap-3 max-w-xl mx-auto my-6">
                   <div className="w-12 h-12 bg-cyan-400/10 border border-cyan-400/30 text-cyan-300 flex items-center justify-center">
-                    <Sparkles className="w-5 h-5" />
+                    <Camera className="w-5 h-5" strokeWidth={1.5} />
                   </div>
                   <h3 className="font-jakarta font-bold text-lg sm:text-xl text-white uppercase tracking-wider">
                     Koleksi Foto Sedang Dipilih
@@ -1740,7 +1739,7 @@ function DigitalAlbumContent({ slug }: { slug: string }) {
                             />
 
                             {gallery.watermark_enabled && (
-                              <span className="pointer-events-none absolute bottom-2 right-2 font-mono text-[9px] uppercase tracking-[0.22em] text-white/30 select-none">
+                              <span className="pointer-events-none absolute bottom-2 right-2 font-mono text-[9px] uppercase tracking-[0.12em] text-white/30 select-none">
                                 {gallery.studio_name}
                               </span>
                             )}
@@ -1758,7 +1757,7 @@ function DigitalAlbumContent({ slug }: { slug: string }) {
                                 onClick={() => handleToggleGuestPhoto(photo.id)}
                                 className={`absolute top-2 right-2 sm:top-3 sm:right-3 font-jakarta font-bold text-[9px] sm:text-[10px] px-2 py-0.5 tracking-wider uppercase z-20 inline-flex items-center gap-1 transition-colors ${
                                   isShownToGuest
-                                    ? 'bg-cyan-400 text-slate-950 shadow-[0_0_12px_rgba(34,211,238,0.45)]'
+                                    ? 'bg-cyan-400 text-slate-950'
                                     : 'bg-[#070B14]/90 text-slate-300 border border-white/20 hover:border-cyan-400 hover:text-cyan-300'
                                 }`}
                               >

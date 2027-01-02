@@ -18,7 +18,6 @@ import {
   RefreshCw,
   Send,
   Share2,
-  Sparkles,
   X,
 } from 'lucide-react';
 import { DrivePhoto } from '@/types/difotoin';
@@ -284,7 +283,7 @@ export default function PhotographerDemoPage() {
         <div className="w-full bg-amber-400/10 border-b border-amber-400/20 px-4 py-2">
           <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs font-jakarta">
             <div className="flex items-center gap-2 text-amber-200">
-              <span className="px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-extrabold text-[10px] uppercase tracking-wider">
+              <span className="px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-semibold text-[10px] uppercase tracking-wider">
                 MODE DEMO TESTING
               </span>
               <span className="text-[11px] sm:text-xs text-slate-200">
@@ -301,7 +300,7 @@ export default function PhotographerDemoPage() {
                 target="_blank"
                 rel="noopener noreferrer"
                 data-cursor="WHATSAPP"
-                className="btn-futuristic inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-[11px] uppercase tracking-wider shadow-[0_0_16px_rgba(34,211,238,0.35)] transition-all"
+                className="btn-futuristic inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-[11px] uppercase tracking-wider transition-colors"
               >
                 <MessageCircle className="w-3.5 h-3.5" />
                 <span>Langganan Full • WA 089614114644</span>
@@ -320,8 +319,8 @@ export default function PhotographerDemoPage() {
         {/* Main Simulated Studio Navigation Bar */}
         <div className="max-w-7xl mx-auto px-4 md:px-10 h-14 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_10px_#22d3ee] shrink-0" />
-            <span className="font-jakarta font-extrabold text-xs sm:text-sm md:text-base tracking-[0.2em] text-white uppercase truncate">
+            <span className="w-2 h-2 rounded-full bg-cyan-400 shrink-0" />
+            <span className="font-jakarta font-semibold text-xs sm:text-sm md:text-base tracking-[0.1em] text-white uppercase truncate">
               {displayBrand}
             </span>
             <span className="hidden sm:inline-block text-[10px] font-mono text-cyan-400/80 tracking-widest uppercase border-l border-white/15 pl-2.5">
@@ -334,9 +333,9 @@ export default function PhotographerDemoPage() {
             <button
               type="button"
               onClick={() => setViewMode('proofing')}
-              className={`px-3 py-1.5 rounded-lg font-jakarta font-bold text-[11px] uppercase tracking-wider transition-all ${
+              className={`px-3 py-1.5 rounded-lg font-jakarta font-bold text-[11px] uppercase tracking-wider transition-colors ${
                 viewMode === 'proofing'
-                  ? 'bg-cyan-400 text-slate-950 shadow-[0_0_14px_rgba(34,211,238,0.3)]'
+                  ? 'bg-cyan-400 text-slate-950'
                   : 'text-slate-300 hover:text-white'
               }`}
             >
@@ -345,9 +344,9 @@ export default function PhotographerDemoPage() {
             <button
               type="button"
               onClick={() => setViewMode('album')}
-              className={`px-3 py-1.5 rounded-lg font-jakarta font-bold text-[11px] uppercase tracking-wider transition-all ${
+              className={`px-3 py-1.5 rounded-lg font-jakarta font-bold text-[11px] uppercase tracking-wider transition-colors ${
                 viewMode === 'album'
-                  ? 'bg-cyan-400 text-slate-950 shadow-[0_0_14px_rgba(34,211,238,0.3)]'
+                  ? 'bg-cyan-400 text-slate-950'
                   : 'text-slate-300 hover:text-white'
               }`}
             >
@@ -358,7 +357,7 @@ export default function PhotographerDemoPage() {
           <button
             type="button"
             onClick={() => triggerLock('Bagikan Link Galeri ke Klien')}
-            className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-amber-400/20 text-amber-200 border border-amber-400/30 font-jakarta font-bold text-[11px] transition-all"
+            className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-amber-400/20 text-amber-200 border border-amber-400/30 font-jakarta font-bold text-[11px] transition-colors"
           >
             <Lock className="w-3.5 h-3.5 text-amber-300" />
             <span>Kirim Link Klien (Terkunci)</span>
@@ -372,7 +371,7 @@ export default function PhotographerDemoPage() {
           <form onSubmit={handleLoadSubmit} className="flex flex-col gap-4">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-cyan-300 font-jakarta font-bold text-xs uppercase tracking-[0.18em]">
-                <Sparkles className="w-4 h-4" />
+                <FolderOpen className="w-4 h-4" strokeWidth={1.5} />
                 <span>Panel Uji Coba Google Drive Fotografer</span>
               </div>
               <span className="font-jakarta text-[11px] text-slate-400">
@@ -428,7 +427,7 @@ export default function PhotographerDemoPage() {
                   <button
                     type="submit"
                     disabled={isLoadingPhotos}
-                    className="btn-futuristic shrink-0 px-5 py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-jakarta font-extrabold text-xs uppercase tracking-wider shadow-[0_0_20px_rgba(34,211,238,0.3)] transition-all flex items-center justify-center gap-1.5"
+                    className="btn-futuristic shrink-0 px-5 py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-jakarta font-semibold text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-1.5"
                   >
                     <RefreshCw
                       className={`w-3.5 h-3.5 ${isLoadingPhotos ? 'animate-spin' : ''}`}
@@ -474,7 +473,7 @@ export default function PhotographerDemoPage() {
           <div className="relative w-16 h-16 flex items-center justify-center">
             <div className="absolute inset-0 rounded-full border-2 border-cyan-400/20" />
             <div className="absolute inset-0 rounded-full border-t-2 border-cyan-400 animate-spin" />
-            <div className="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_14px_#22d3ee]" />
+            <div className="w-2.5 h-2.5 rounded-full bg-cyan-400" />
           </div>
           <p className="font-mono text-xs uppercase tracking-[0.25em] text-cyan-300">
             Menyinkronkan Foto dari Google Drive Anda...
@@ -532,10 +531,10 @@ export default function PhotographerDemoPage() {
           {/* Proofing Header Info + Filter Pills */}
           <div className="glass-panel p-5 md:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex flex-col gap-1">
-              <span className="font-mono text-[11px] text-cyan-400 uppercase tracking-[0.22em]">
+              <span className="font-mono text-[11px] text-cyan-400 uppercase tracking-[0.12em]">
                 {displayBrand} // SIMULASI PILIH FOTO KLIEN
               </span>
-              <h1 className="font-jakarta font-extrabold text-2xl md:text-3xl text-white uppercase tracking-wide">
+              <h1 className="font-jakarta font-semibold text-2xl md:text-3xl text-white uppercase tracking-wide">
                 {displayClient}
               </h1>
               <p className="font-jakarta text-xs text-slate-400">
@@ -560,7 +559,7 @@ export default function PhotographerDemoPage() {
                   key={tab.id}
                   type="button"
                   onClick={() => setStatusFilter(tab.id)}
-                  className={`px-3.5 py-1.5 font-jakarta font-semibold text-xs border transition-all ${
+                  className={`px-3.5 py-1.5 font-jakarta font-semibold text-xs border transition-colors ${
                     statusFilter === tab.id
                       ? 'bg-cyan-400 text-slate-950 border-cyan-400 font-bold'
                       : 'bg-white/5 text-slate-300 border-white/10 hover:text-white'
@@ -583,7 +582,7 @@ export default function PhotographerDemoPage() {
                   key={photo.id}
                   className={`group photo-card-surface rounded-none overflow-hidden flex flex-col hover:-translate-y-0.5 ${
                     isSelected
-                      ? 'border-cyan-400 shadow-[0_0_20px_rgba(34,211,238,0.22)]'
+                      ? 'border-cyan-400'
                       : ''
                   }`}
                 >
@@ -646,7 +645,7 @@ export default function PhotographerDemoPage() {
                     <button
                       type="button"
                       onClick={() => handleToggleSelect(photo.id)}
-                      className={`px-3 py-1 font-jakarta font-bold text-[11px] uppercase tracking-wider border transition-all ${
+                      className={`px-3 py-1 font-jakarta font-bold text-[11px] uppercase tracking-wider border transition-colors ${
                         isSelected
                           ? 'bg-cyan-400 text-slate-950 border-cyan-400'
                           : 'bg-white/5 text-white border-white/15 hover:border-cyan-400'
@@ -685,7 +684,7 @@ export default function PhotographerDemoPage() {
                 onClick={() =>
                   triggerLock('Salin Teks Filter Lightroom & Nama File Foto')
                 }
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/15 text-slate-200 border border-white/15 font-jakarta font-bold text-xs transition-all"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/15 text-slate-200 border border-white/15 font-jakarta font-bold text-xs transition-colors"
               >
                 <Copy className="w-3.5 h-3.5 text-amber-300" />
                 <span>Salin Teks Foto (Terkunci)</span>
@@ -696,7 +695,7 @@ export default function PhotographerDemoPage() {
                 onClick={() =>
                   triggerLock('Kirim Daftar Teks Foto Terpilih ke WhatsApp')
                 }
-                className="btn-futuristic inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-jakarta font-extrabold text-xs uppercase tracking-wider shadow-[0_0_24px_rgba(34,211,238,0.35)] transition-all"
+                className="btn-futuristic inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-jakarta font-semibold text-xs uppercase tracking-wider transition-colors"
               >
                 <Send className="w-3.5 h-3.5" />
                 <span>Kirim Pilihan ke WA (Mode Demo)</span>
@@ -805,13 +804,13 @@ export default function PhotographerDemoPage() {
                 <span className="font-mono text-[11px] text-cyan-400 uppercase tracking-[0.25em]">
                   {displayBrand} // DIGITAL ALBUM PREVIEW
                 </span>
-                <h1 className="font-jakarta font-extrabold text-3xl sm:text-5xl md:text-6xl text-white uppercase tracking-[0.06em] leading-[1.05]">
+                <h1 className="font-jakarta font-semibold text-3xl sm:text-5xl md:text-6xl text-white uppercase tracking-[0.06em] leading-[1.05]">
                   {displayClient}
                 </h1>
                 <p className="font-jakarta text-xs sm:text-sm text-slate-300 tracking-[0.14em] uppercase">
                   {photos.length} HIGH-RES FRAMES • MODE SIMULASI DEMO
                 </p>
-                <div className="w-16 h-1 bg-cyan-400 shadow-[0_0_12px_#22d3ee] mt-1" />
+                <div className="w-16 h-1 bg-cyan-400 mt-1" />
               </div>
 
               <div className="flex flex-wrap items-center gap-2.5 pointer-events-auto">
@@ -826,7 +825,7 @@ export default function PhotographerDemoPage() {
                 <button
                   type="button"
                   onClick={() => triggerLock('Bagikan Link Album 3D ke Klien')}
-                  className="btn-futuristic px-5 py-2.5 bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-jakarta font-extrabold text-xs uppercase tracking-wider inline-flex items-center gap-2 shadow-[0_0_22px_rgba(34,211,238,0.35)]"
+                  className="btn-futuristic px-5 py-2.5 bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-jakarta font-semibold text-xs uppercase tracking-wider inline-flex items-center gap-2"
                 >
                   <Share2 className="w-3.5 h-3.5" />
                   <span>Bagikan Album (Terkunci)</span>
@@ -850,7 +849,7 @@ export default function PhotographerDemoPage() {
                     <button
                       type="button"
                       onClick={() => setAutoPlayReview((v) => !v)}
-                      className={`px-2.5 py-0.5 text-[10px] font-mono uppercase tracking-widest border transition-all ${
+                      className={`px-2.5 py-0.5 text-[10px] font-mono uppercase tracking-widest border transition-colors ${
                         autoPlayReview
                           ? 'bg-cyan-400/20 text-cyan-300 border-cyan-400/50'
                           : 'bg-white/5 text-slate-400 border-white/10 hover:text-white'
@@ -889,7 +888,7 @@ export default function PhotographerDemoPage() {
                     setReviewIndex((p) => (p - 1 + totalReview) % totalReview)
                   }
                   aria-label="Sebelumnya"
-                  className="z-30 p-2 sm:p-3 glass-panel hover:bg-white/15 text-white transition-all mr-1 sm:mr-4 shrink-0"
+                  className="z-30 p-2 sm:p-3 glass-panel hover:bg-white/15 text-white transition-colors mr-1 sm:mr-4 shrink-0"
                 >
                   <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
                 </button>
@@ -1004,7 +1003,7 @@ export default function PhotographerDemoPage() {
                   type="button"
                   onClick={() => setReviewIndex((p) => (p + 1) % totalReview)}
                   aria-label="Berikutnya"
-                  className="z-30 p-2 sm:p-3 glass-panel hover:bg-white/15 text-white transition-all ml-1 sm:ml-4 shrink-0"
+                  className="z-30 p-2 sm:p-3 glass-panel hover:bg-white/15 text-white transition-colors ml-1 sm:ml-4 shrink-0"
                 >
                   <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
                 </button>
@@ -1151,7 +1150,7 @@ export default function PhotographerDemoPage() {
               onClick={() =>
                 triggerLock('Kirim Link & Ekspor Teks Foto Terpilih')
               }
-              className="px-4 py-2 bg-cyan-400 text-slate-950 text-xs font-jakarta font-extrabold uppercase tracking-wider"
+              className="px-4 py-2 bg-cyan-400 text-slate-950 text-xs font-jakarta font-semibold uppercase tracking-wider"
             >
               Aktifkan Full Akses (WA 089614114644)
             </button>
